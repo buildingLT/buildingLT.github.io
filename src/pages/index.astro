@@ -1,66 +1,42 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Stamp from '../components/Stamp.astro';
+import { site } from '../data/site';
+import { formatDate, getPosts, getTrips, getVisibleSections } from '../lib/content';
 
 // Two lines styled after a passport's machine-readable zone, padded with "<" to 44 characters.
-const mrz = (text: string) => text.padEnd(44, '<');
-const mrzLines = [mrz('P<INDTIWARI<<LAKSHYA'), mrz('PRODUCT<<ONBOARDING<<GROWTH<<BENGALURU')];
+const clean = (t: string) => t.toUpperCase().replace(/[^A-Z ]/g, '').trim().replace(/\s+/g, '<<');
+const pad = (t: string) => t.padEnd(44, '<').slice(0, 44);
+const [first, ...rest] = site.name.split(' ');
+const mrzLines = [pad(`P<IND${clean(rest.join(' '))}<<${clean(first)}`), pad(clean(site.mrzTagline))];
 
-const details = [
-  { term: 'Now', value: 'Associate Product Manager at FOLO' },
-  { term: 'Before', value: 'Forex cards at Niyo' },
-  { term: 'Based in', value: 'Bengaluru' },
-];
+const sections = await getVisibleSections();
 
-const sections = [
-  {
-    href: '/career',
-    label: 'Career',
-    date: 'Since Dec 2024',
-    ink: 'var(--navy)',
-    shape: 'rect',
-    tilt: -4,
-    blurb: 'Onboarding and growth at FOLO and Niyo.',
-  },
-  {
-    href: '/180dc',
-    label: '180DC',
-    date: 'Since Sep 2024',
-    ink: 'var(--dc-green-deep)',
-    shape: 'oval',
-    tilt: 3,
-    blurb: 'Founding a branch, then the Global Leadership Team.',
-  },
-  {
-    href: '/travel',
-    label: 'Travel',
-    date: 'Always open',
-    ink: 'var(--vermilion)',
-    shape: 'double',
-    tilt: -2,
-    blurb: 'Trips, notes and photos from the road.',
-  },
-] as const;
+// The latest three published trips and posts, newest first
+const latest = [
+  ...(await getPosts()).map((p) => ({ href: `/writing/${p.id}`, title: p.data.title, kind: p.data.kind, date: p.data.date })),
+  ...(await getTrips()).map((t) => ({ href: `/travel/${t.id}`, title: t.data.title, kind: 'Travel', date: t.data.date })),
+]
+  .sort((a, b) => b.date.valueOf() - a.date.valueOf())
+  .slice(0, 3);
 ---
 
 <Layout tone="home">
-  <section class="datapage" aria-label="About Lakshya">
+  <section class="datapage" aria-label="About me">
     <img
       class="photo"
-      src="/images/portrait.jpg"
-      alt="Portrait of Lakshya Tiwari"
+      src={site.portrait}
+      alt={`Portrait of ${site.name}`}
       width="560"
       height="720"
       fetchpriority="high"
     />
     <div class="fields">
-      <h1>Lakshya Tiwari</h1>
-      <p class="intro">
-        Product manager on a founding team, building things people come back to.
-      </p>
+      <h1>{site.name}</h1>
+      <p class="intro">{site.intro}</p>
       <dl>
         {
-          details.map((d) => (
+          site.details.map((d) => (
             <div>
               <dt>{d.term}</dt>
               <dd>{d.value}</dd>
@@ -74,7 +50,7 @@ const sections = [
     </div>
   </section>
 
-  <ul class="visas">
+  <ul class="visas" style={`--cols: ${sections.length}`}>
     {
       sections.map((s, i) => (
         <li>
@@ -93,6 +69,23 @@ const sections = [
       ))
     }
   </ul>
+
+  {
+    latest.length > 0 && (
+      <section class="latest" aria-labelledby="latest-h">
+        <h2 id="latest-h">Latest</h2>
+        <ol>
+          {latest.map((item) => (
+            <li>
+              <span class="meta">{formatDate(item.date)}</span>
+              <a href={item.href}>{item.title}</a>
+              <span class="meta kind">{item.kind}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
 </Layout>
 
 <style>
@@ -177,8 +170,8 @@ const sections = [
 
   .visas {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2.5rem;
+    grid-template-columns: repeat(var(--cols, 3), 1fr);
+    gap: 2.5rem 2rem;
     list-style: none;
     margin: 5rem 0 0;
     padding: 0;
@@ -197,7 +190,58 @@ const sections = [
     color: var(--muted);
   }
 
+  .latest {
+    margin-top: 5.5rem;
+  }
+
+  .latest h2 {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    color: var(--muted);
+  }
+
+  .latest ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .latest li {
+    display: grid;
+    grid-template-columns: 6rem 1fr auto;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .latest a {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .kind {
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 62rem) {
+    .visas {
+      grid-template-columns: repeat(min(var(--cols, 3), 2), 1fr);
+    }
+  }
+
   @media (max-width: 44rem) {
+    .latest li {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+
+    .latest .kind {
+      display: none;
+    }
+
     .datapage {
       grid-template-columns: 1fr;
       grid-template-areas:

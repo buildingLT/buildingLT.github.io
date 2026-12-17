@@ -9,6 +9,7 @@
   --dc-green: #73b744; /* 180 Degrees Consulting brand green */
   --dc-green-deep: #049648; /* 180DC secondary green, readable on paper */
   --vermilion: #d9482b; /* travel stamp */
+  --plum: #7a3b69; /* writing */
   --accent: var(--navy);
 
   --font-display: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;
@@ -16,11 +17,16 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --measure: 40rem;
+  --ink-soft: color-mix(in srgb, var(--navy) 78%, var(--paper));
   --wide: 60rem;
 }
 
 body[data-tone='180dc'] {
   --accent: var(--dc-green-deep);
+}
+
+body[data-tone='writing'] {
+  --accent: var(--plum);
 }
 
 body[data-tone='travel'] {
@@ -123,4 +129,127 @@ a:hover {
   font-family: var(--font-display);
   font-size: 1rem;
   color: var(--muted);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  padding: 0.4rem 0.8rem;
+  background: var(--navy);
+  color: var(--paper);
+  font-family: var(--font-display);
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 1rem;
+  color: var(--paper);
+}
+
+/* Small mono label, used for dates and meta */
+.meta {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* Markdown bodies */
+.md > :first-child {
+  margin-top: 0;
+}
+
+.md h2 {
+  font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+  margin-top: 2.75rem;
+}
+
+.md h3 {
+  font-size: 1.2rem;
+  margin-top: 2rem;
+}
+
+.md ul,
+.md ol {
+  padding-left: 1.25rem;
+  margin: 0 0 1.2em;
+}
+
+.md li {
+  margin-bottom: 0.35em;
+}
+
+.md li::marker {
+  color: var(--accent);
+}
+
+.md strong {
+  font-weight: 600;
+}
+
+.md blockquote {
+  margin: 2rem 0;
+  padding: 0.2rem 0 0.2rem 1.25rem;
+  border-left: 3px solid var(--accent);
+  font-size: 1.25rem;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.md blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.md img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2rem 0;
+  border-radius: 4px;
+}
+
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2.5rem 0;
+}
+
+.md code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--navy) 7%, transparent);
+}
+
+.md pre {
+  overflow-x: auto;
+  padding: 1rem 1.25rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.md pre code {
+  padding: 0;
+  background: none;
+}
+
+.md table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1.5em;
+  font-size: 1rem;
+}
+
+.md th,
+.md td {
+  text-align: left;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.md th {
+  font-family: var(--font-display);
+  font-weight: 600;
 }

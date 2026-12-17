@@ -1,30 +1,33 @@
 ---
 import '../styles/global.css';
+import { site } from '../data/site';
+import { getVisibleSections } from '../lib/content';
 
 interface Props {
   title?: string;
   description?: string;
   /** Sets the page's accent ink */
-  tone?: 'home' | 'career' | '180dc' | 'travel';
+  tone?: 'home' | 'career' | '180dc' | 'travel' | 'writing';
+  /** Absolute or root-relative image for link previews */
+  image?: string;
+  type?: 'website' | 'article';
 }
 
 const {
   title,
-  description = 'Lakshya Tiwari — product, consulting, and travel.',
+  description = site.description,
   tone = 'home',
+  image = site.portrait,
+  type = 'website',
 } = Astro.props;
 
-const pageTitle = title ? `${title} | Lakshya Tiwari` : 'Lakshya Tiwari';
+const pageTitle = title ? `${title} | ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
 
-const LINKEDIN_URL = 'https://www.linkedin.com/in/lakshya-tiwari/';
-const EMAIL = 'lakshya.tiwari1201@gmail.com';
-
-const nav = [
-  { href: '/career', label: 'Career' },
-  { href: '/180dc', label: '180DC' },
-  { href: '/travel', label: 'Travel' },
-];
+const nav = await getVisibleSections();
 const path = Astro.url.pathname.replace(/\/$/, '');
+const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
 ---
 
 <!doctype html>
@@ -34,8 +37,18 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f3f4f6" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -44,12 +57,13 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     />
   </head>
   <body data-tone={tone}>
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="container site-header">
-      <a href="/" class="name">Lakshya Tiwari</a>
-      <nav>
+      <a href="/" class="name">{site.name}</a>
+      <nav aria-label="Sections">
         {
           nav.map((item) => (
-            <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
               {item.label}
             </a>
           ))
@@ -57,15 +71,18 @@ const path = Astro.url.pathname.replace(/\/$/, '');
       </nav>
     </header>
 
-    <main class="container">
+    <main id="main" class="container">
       <slot />
     </main>
 
     <footer class="container site-footer">
       <p>
-        Write to me at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        Write to me at <a href={`mailto:${site.email}`}>{site.email}</a>
       </p>
-      <a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>
+      <ul>
+        <li><a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+        {site.resume && <li><a href={site.resume}>Resume</a></li>}
+      </ul>
     </footer>
   </body>
 </html>
@@ -75,7 +92,8 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
     padding-top: 1.75rem;
     padding-bottom: 3.5rem;
     font-family: var(--font-display);
@@ -95,7 +113,8 @@ const path = Astro.url.pathname.replace(/\/$/, '');
 
   nav {
     display: flex;
-    gap: 1.4rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.4rem;
     font-size: 1rem;
   }
 
@@ -122,7 +141,10 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     align-items: baseline;
     gap: 0.5rem 2rem;
     margin-top: 7rem;
+    padding-top: 1.5rem;
     padding-bottom: 3rem;
+    /* A rule that respects the container's side padding */
+    background: linear-gradient(var(--rule), var(--rule)) center top / calc(100% - 2.5rem) 1px no-repeat;
     font-size: 1rem;
     color: var(--muted);
   }
@@ -131,9 +153,17 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     margin: 0;
   }
 
+  .site-footer ul {
+    display: flex;
+    gap: 1.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
   @media (max-width: 480px) {
     nav {
-      gap: 1rem;
+      gap: 0.25rem 1rem;
     }
   }
 </style>
