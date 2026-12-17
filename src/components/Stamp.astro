@@ -4,7 +4,8 @@ interface Props {
   date: string;
   /** CSS colour for the stamp ink */
   ink: string;
-  shape?: 'rect' | 'oval' | 'double';
+  shape?: 'rect' | 'oval' | 'double' | 'dashed';
+  size?: 'md' | 'sm';
   tilt?: number;
   href?: string;
   /** Plays the landing animation on page load (homepage only) */
@@ -12,13 +13,13 @@ interface Props {
   delay?: number;
 }
 
-const { label, date, ink, shape = 'rect', tilt = 0, href, land = false, delay = 0 } = Astro.props;
+const { label, date, ink, shape = 'rect', size = 'md', tilt = 0, href, land = false, delay = 0 } = Astro.props;
 const Tag = href ? 'a' : 'div';
 ---
 
 <Tag
   href={href}
-  class:list={['stamp', shape, { land }]}
+  class:list={['stamp', shape, size, { land }]}
   style={`--ink: ${ink}; --tilt: ${tilt}deg; --delay: ${delay}ms`}
 >
   <span class="label">{label}</span>
@@ -51,6 +52,27 @@ const Tag = href ? 'a' : 'div';
     box-shadow:
       0 0 0 3px var(--paper),
       0 0 0 5px var(--ink);
+  }
+
+  .dashed {
+    border-style: dashed;
+    border-radius: 1.2rem;
+  }
+
+  .sm {
+    padding: 0.45rem 0.9rem 0.4rem;
+  }
+
+  .sm.oval {
+    padding: 0.7rem 1.3rem 0.6rem;
+  }
+
+  .sm .label {
+    font-size: 1rem;
+  }
+
+  .sm .date {
+    font-size: 0.68rem;
   }
 
   a.stamp:hover {

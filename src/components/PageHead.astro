@@ -1,0 +1,33 @@
+---
+import Stamp from './Stamp.astro';
+import { sections, type SectionKey } from '../data/site';
+
+interface Props {
+  section: SectionKey;
+  title: string;
+}
+
+const { section, title } = Astro.props;
+const s = sections.find((x) => x.key === section)!;
+---
+
+<header class="page-head">
+  <Stamp label={s.label} date={s.date} ink={s.ink} shape={s.shape} tilt={s.tilt} land />
+  <h1>{title}</h1>
+  <div class="lede"><slot /></div>
+</header>
+
+<style>
+  .page-head {
+    max-width: var(--measure);
+    margin-bottom: 3.5rem;
+  }
+
+  .page-head > :global(.stamp) {
+    margin-bottom: 2.25rem;
+  }
+
+  .lede :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

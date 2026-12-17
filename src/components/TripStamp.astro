@@ -1,0 +1,25 @@
+---
+import Stamp from './Stamp.astro';
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/content';
+
+interface Props {
+  trip: CollectionEntry<'travel'>;
+  index?: number;
+}
+
+const { trip, index = 0 } = Astro.props;
+const { code, country, date, days } = trip.data;
+const shapes = ['double', 'oval', 'rect', 'dashed'] as const;
+const tilts = [-3, 4, -6, 2];
+const stamp = formatDate(date, { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+---
+
+<Stamp
+  label={(code ?? country).toUpperCase()}
+  date={days ? `${stamp} · ${days}D` : stamp}
+  ink="var(--vermilion)"
+  shape={shapes[index % shapes.length]}
+  tilt={tilts[index % tilts.length]}
+  size="sm"
+/>

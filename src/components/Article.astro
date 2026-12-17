@@ -1,0 +1,74 @@
+---
+/** Shared shell for a single travel or writing post */
+interface Props {
+  back: { href: string; label: string };
+  title: string;
+  meta: string[];
+  cover?: string;
+  coverAlt?: string;
+}
+
+const { back, title, meta, cover, coverAlt } = Astro.props;
+---
+
+<article class="article">
+  <a class="back meta" href={back.href}>← {back.label}</a>
+  <div class="head">
+    <slot name="stamp" />
+    <h1>{title}</h1>
+    <p class="meta">{meta.filter(Boolean).join('  ·  ')}</p>
+  </div>
+  {cover && <img class="cover" src={cover} alt={coverAlt ?? ''} width="1200" height="760" />}
+  <div class="md body">
+    <slot />
+  </div>
+  <a class="back meta end" href={back.href}>← {back.label}</a>
+</article>
+
+<style>
+  .back {
+    display: inline-block;
+    text-decoration: none;
+    margin-bottom: 2.5rem;
+  }
+
+  .back:hover {
+    color: var(--accent);
+  }
+
+  .head {
+    max-width: var(--measure);
+  }
+
+  .head > :global(.stamp) {
+    margin-bottom: 2rem;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 6vw, 3.75rem);
+    margin-bottom: 0.9rem;
+  }
+
+  .head .meta {
+    white-space: pre-wrap;
+    margin-bottom: 3rem;
+  }
+
+  .cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 34rem;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: 3rem;
+  }
+
+  .body {
+    max-width: var(--measure);
+  }
+
+  .end {
+    margin: 3rem 0 0;
+  }
+</style>

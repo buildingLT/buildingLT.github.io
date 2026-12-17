@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Article from '../../components/Article.astro';
+import { formatDate, getPosts, readingTime } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+---
+
+<Layout tone="writing" title={d.title} description={d.excerpt} type="article">
+  <Article
+    back={{ href: '/writing', label: 'All writing' }}
+    title={d.title}
+    meta={[
+      d.kind.toUpperCase(),
+      formatDate(d.date, { day: 'numeric', month: 'long', year: 'numeric' }),
+      `${readingTime(post.body)} min read`,
+    ]}
+  >
+    <Content />
+  </Article>
+</Layout>

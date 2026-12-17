@@ -1,0 +1,123 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHead from '../../components/PageHead.astro';
+import TripStamp from '../../components/TripStamp.astro';
+import { getTrips } from '../../lib/content';
+
+// Trips live in src/content/travel/*.md
+const trips = await getTrips();
+const countries = new Set(trips.map((t) => t.data.country)).size;
+---
+
+<Layout tone="travel" title="Travel" description="Trip writeups and photos.">
+  <PageHead section="travel" title="Notes from the road.">
+    {
+      trips.length ? (
+        <p>
+          Trip writeups and photos. {trips.length} {trips.length === 1 ? 'trip' : 'trips'} across{' '}
+          {countries} {countries === 1 ? 'country' : 'countries'} so far.
+        </p>
+      ) : (
+        <p>Trip writeups and photos. The first one is on its way.</p>
+      )
+    }
+  </PageHead>
+
+  {
+    trips.length > 0 && (
+      <ul class="trips">
+        {trips.map((trip, i) => (
+          <li>
+            <a href={`/travel/${trip.id}`} class="card">
+              {trip.data.cover && (
+                <img
+                  src={trip.data.cover}
+                  alt={trip.data.coverAlt ?? ''}
+                  loading={i < 2 ? 'eager' : 'lazy'}
+                  width="800"
+                  height="560"
+                />
+              )}
+              <div class="stamp-slot" class:list={{ over: trip.data.cover }}>
+                <TripStamp trip={trip} index={i} />
+              </div>
+              <h2>{trip.data.title}</h2>
+              <p class="meta">
+                {trip.data.place}, {trip.data.country}
+              </p>
+              {trip.data.excerpt && <p class="excerpt">{trip.data.excerpt}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Layout>
+
+<style>
+  .trips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 3.5rem 2.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    text-decoration: none;
+  }
+
+  .card img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 10 / 7;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-bottom: 1.25rem;
+    transition: filter 0.2s;
+  }
+
+  .card:hover img {
+    filter: saturate(1.1) brightness(1.03);
+  }
+
+  .stamp-slot {
+    margin-bottom: 1.1rem;
+  }
+
+  /* With a cover photo, the stamp is pressed onto its corner */
+  .stamp-slot.over {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    margin: 0;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    border-radius: 0.7rem;
+  }
+
+  .stamp-slot :global(.stamp) {
+    mix-blend-mode: normal;
+  }
+
+  h2 {
+    margin: 0 0 0.3rem;
+    font-size: 1.45rem;
+  }
+
+  .card:hover h2 {
+    color: var(--accent);
+  }
+
+  .meta {
+    margin: 0 0 0.6rem;
+  }
+
+  .excerpt {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>
