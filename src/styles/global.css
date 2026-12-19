@@ -1,23 +1,23 @@
 :root {
   /* ---- Palette: change these to re-colour the whole site ---- */
-  --bg: #0f1115;
-  --surface: #171a21;
-  --surface-2: #1d212a;
-  --line: #262b36;
-  --text: #e9ebf0;
-  --strong: #ffffff;
-  --soft: #b8becc;
-  --muted: #8a92a3;
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #efeee8;
+  --line: #e2e0d8;
+  --text: #16181d;
+  --strong: #000000;
+  --soft: #3d4250;
+  --muted: #6b7080;
 
   /* Buttons, the dot, the "Now" label, and the homepage accent */
-  --primary: #c6f36b;
-  --on-primary: #0f1115;
+  --primary: #2f4cdd;
+  --on-primary: #ffffff;
 
   /* One accent per section */
   --work: var(--primary);
-  --writing: #b9a6ff;
-  --dc: #7ccf52;
-  --travel: #ff8a65;
+  --writing: #7a4fd6;
+  --dc: #138a4b; /* 180DC green */
+  --travel: #c2410c;
   --accent: var(--primary);
 
   --font-display: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
@@ -27,7 +27,7 @@
   --wide: 72rem;
   --radius: 16px;
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body[data-tone='writing'] {
