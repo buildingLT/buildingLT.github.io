@@ -1,17 +1,24 @@
 :root {
+  /* ---- Palette: change these to re-colour the whole site ---- */
   --bg: #0f1115;
   --surface: #171a21;
   --surface-2: #1d212a;
   --line: #262b36;
   --text: #e9ebf0;
+  --strong: #ffffff;
   --soft: #b8becc;
   --muted: #8a92a3;
 
-  --lime: #c6f36b;
-  --lavender: #b9a6ff;
-  --green: #7ccf52; /* 180DC brand green, lifted for dark backgrounds */
-  --coral: #ff8a65;
-  --accent: var(--lime);
+  /* Buttons, the dot, the "Now" label, and the homepage accent */
+  --primary: #c6f36b;
+  --on-primary: #0f1115;
+
+  /* One accent per section */
+  --work: var(--primary);
+  --writing: #b9a6ff;
+  --dc: #7ccf52;
+  --travel: #ff8a65;
+  --accent: var(--primary);
 
   --font-display: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
   --font-body: 'Newsreader', Georgia, serif;
@@ -24,13 +31,16 @@
 }
 
 body[data-tone='writing'] {
-  --accent: var(--lavender);
+  --accent: var(--writing);
 }
 body[data-tone='180dc'] {
-  --accent: var(--green);
+  --accent: var(--dc);
 }
 body[data-tone='travel'] {
-  --accent: var(--coral);
+  --accent: var(--travel);
+}
+body[data-tone='career'] {
+  --accent: var(--work);
 }
 
 *,
@@ -110,7 +120,7 @@ a:hover {
 
 ::selection {
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-primary);
 }
 
 .container {
@@ -186,14 +196,14 @@ a.card:hover {
 }
 
 .btn.primary {
-  background: var(--lime);
-  border-color: var(--lime);
-  color: var(--bg);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .btn.primary:hover {
-  background: #d6f98f;
-  color: var(--bg);
+  background: color-mix(in srgb, var(--primary) 85%, var(--strong));
+  color: var(--on-primary);
 }
 
 .skip-link {
@@ -201,15 +211,15 @@ a.card:hover {
   left: 1rem;
   top: -3rem;
   padding: 0.4rem 0.8rem;
-  background: var(--lime);
-  color: var(--bg);
+  background: var(--primary);
+  color: var(--on-primary);
   font-family: var(--font-display);
   z-index: 10;
 }
 
 .skip-link:focus {
   top: 1rem;
-  color: var(--bg);
+  color: var(--on-primary);
 }
 
 /* Markdown bodies */
@@ -237,7 +247,7 @@ a.card:hover {
 }
 .md strong {
   font-weight: 600;
-  color: #fff;
+  color: var(--strong);
 }
 .md blockquote {
   margin: 2rem 0;

@@ -4,7 +4,7 @@
  */
 export const site = {
   name: 'Lakshya Tiwari',
-  /** Homepage headline: the accent part is set in italic lime */
+  /** Homepage headline: the accent part is set in the italic accent colour */
   headline: { lead: 'Product manager obsessed with', accent: 'day one.' },
   intro:
     'I build the first five minutes of products, the moment someone decides whether to stay. I lead onboarding on FOLO’s founding team, write about products that get day one right, and consult for nonprofits with 180 Degrees Consulting.',
@@ -33,7 +33,7 @@ export const sections = [
     kicker: 'Building',
     title: 'Onboarding & growth',
     blurb: 'What I’m building at FOLO, and what I learned at Niyo.',
-    accent: 'var(--lime)',
+    accent: 'var(--work)',
   },
   {
     key: 'writing',
@@ -42,7 +42,7 @@ export const sections = [
     kicker: 'Thinking',
     title: 'Product teardowns',
     blurb: 'How great products win the first session, and what I’d change.',
-    accent: 'var(--lavender)',
+    accent: 'var(--writing)',
   },
   {
     key: '180dc',
@@ -51,7 +51,7 @@ export const sections = [
     kicker: 'Giving back',
     title: 'Consulting for impact',
     blurb: 'From founding a 180 Degrees Consulting branch to the Global Leadership Team.',
-    accent: 'var(--green)',
+    accent: 'var(--dc)',
   },
   {
     key: 'travel',
@@ -60,7 +60,7 @@ export const sections = [
     kicker: 'Wandering',
     title: 'Notes from the road',
     blurb: 'Trips, photos, and the odd lesson from somewhere new.',
-    accent: 'var(--coral)',
+    accent: 'var(--travel)',
   },
 ] as const;
 
