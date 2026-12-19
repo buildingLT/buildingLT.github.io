@@ -1,0 +1,300 @@
+---
+import { journey } from '../data/site';
+---
+
+<section class="road" id="road" aria-labelledby="road-h">
+  <header class="road-head">
+    <h2 id="road-h">The road so far</h2>
+    <p class="meta">Newest first. Scroll to drive back to where it started.</p>
+  </header>
+
+  <div class="track" data-road>
+    <svg class="road-svg" aria-hidden="true">
+      <path class="asphalt" />
+      <path class="lane" />
+      <path class="drive" />
+      <g class="car"><circle r="11" class="halo"></circle><circle r="6.5" class="dot"></circle></g>
+    </svg>
+
+    <ol>
+      {
+        journey.map((stop, i) => {
+          const Tag = stop.href ? 'a' : 'div';
+          return (
+            <li class:list={['stop', i % 2 ? 'right' : 'left', { last: i === journey.length - 1 }]}>
+              <span class="pin" aria-hidden="true" />
+              <Tag class="card stop-card" href={stop.href || undefined}>
+                {stop.when && <span class="kicker">{stop.when}</span>}
+                <h3>{stop.title}</h3>
+                {stop.role && <p class="role">{stop.role}</p>}
+                {stop.note ? <p class="note">{stop.note}</p> : !stop.role && <p class="note muted">Details coming soon.</p>}
+                {stop.href && <span class="go">Read more →</span>}
+              </Tag>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  function setup(track: HTMLElement) {
+    const svg = track.querySelector('svg')!;
+    const [asphalt, lane, drive] = ['.asphalt', '.lane', '.drive'].map((s) => svg.querySelector<SVGPathElement>(s)!);
+    const car = svg.querySelector<SVGGElement>('.car')!;
+    const pins = [...track.querySelectorAll<HTMLElement>('.pin')];
+    let total = 0;
+    let pinY: number[] = [];
+
+    const build = () => {
+      const box = track.getBoundingClientRect();
+      svg.setAttribute('width', String(box.width));
+      svg.setAttribute('height', String(box.height));
+      const pts = pins.map((p) => {
+        const r = p.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+      });
+      pinY = pts.map((p) => p.y);
+      const start = { x: pts[0].x, y: 0 };
+      const all = [start, ...pts];
+      let d = `M ${start.x} ${start.y}`;
+      for (let i = 1; i < all.length; i++) {
+        const a = all[i - 1];
+        const b = all[i];
+        const dy = (b.y - a.y) / 2;
+        d += ` C ${a.x} ${a.y + dy}, ${b.x} ${b.y - dy}, ${b.x} ${b.y}`;
+      }
+      [asphalt, lane, drive].forEach((p) => p.setAttribute('d', d));
+      total = drive.getTotalLength();
+      drive.style.strokeDasharray = `${total}`;
+      update();
+    };
+
+    const update = () => {
+      if (!total) return;
+      const r = track.getBoundingClientRect();
+      const anchor = window.innerHeight * 0.6;
+      const travelled = Math.min(Math.max(anchor - r.top, 0), r.height);
+      // Find the length along the path whose y matches how far we've scrolled
+      let lo = 0;
+      let hi = total;
+      for (let i = 0; i < 18; i++) {
+        const mid = (lo + hi) / 2;
+        if (drive.getPointAtLength(mid).y < travelled) lo = mid;
+        else hi = mid;
+      }
+      const len = lo;
+      drive.style.strokeDashoffset = `${total - len}`;
+      const pt = drive.getPointAtLength(len);
+      car.setAttribute('transform', `translate(${pt.x} ${pt.y})`);
+      pins.forEach((p, i) => p.classList.toggle('reached', pinY[i] <= pt.y + 2));
+    };
+
+    build();
+    new ResizeObserver(build).observe(track);
+    window.addEventListener('scroll', update, { passive: true });
+    document.fonts?.ready.then(build);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-road]').forEach(setup);
+</script>
+
+<style>
+  .road {
+    margin-top: 5rem;
+  }
+
+  .road-head {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .road-head h2 {
+    margin-bottom: 0.4rem;
+  }
+
+  .track {
+    position: relative;
+  }
+
+  .road-svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .asphalt,
+  .lane,
+  .drive {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .asphalt {
+    stroke: color-mix(in srgb, var(--text) 9%, var(--bg));
+    stroke-width: 30;
+  }
+
+  .lane {
+    stroke: var(--surface);
+    stroke-width: 2;
+    stroke-dasharray: 10 14;
+  }
+
+  .drive {
+    stroke: var(--primary);
+    stroke-width: 4;
+  }
+
+  .halo {
+    fill: color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+
+  .dot {
+    fill: var(--primary);
+    stroke: var(--surface);
+    stroke-width: 2.5;
+  }
+
+  ol {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 4rem 0 0;
+  }
+
+  .stop {
+    display: grid;
+    grid-template-columns: 1fr 15rem 1fr;
+    align-items: center;
+    min-height: 16rem;
+  }
+
+  .pin {
+    grid-row: 1;
+    grid-column: 2;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid color-mix(in srgb, var(--text) 25%, var(--bg));
+    z-index: 1;
+    transition:
+      background 0.3s,
+      border-color 0.3s,
+      transform 0.3s;
+  }
+
+  .pin:global(.reached) {
+    background: var(--primary);
+    border-color: var(--surface);
+    transform: scale(1.15);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 25%, transparent);
+  }
+
+  .left .pin {
+    justify-self: start;
+    margin-left: 2rem;
+  }
+
+  .right .pin {
+    justify-self: end;
+    margin-right: 2rem;
+  }
+
+  .stop-card {
+    grid-row: 1;
+    padding: 1.5rem 1.75rem;
+    max-width: 24rem;
+    z-index: 1;
+  }
+
+  .left .stop-card {
+    grid-column: 1;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .right .stop-card {
+    grid-column: 3;
+    justify-self: start;
+  }
+
+  .stop-card h3 {
+    font-size: 1.6rem;
+    margin: 0.35rem 0 0.25rem;
+  }
+
+  .role {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin: 0 0 0.75rem;
+  }
+
+  .note {
+    font-size: 1.08rem;
+    line-height: 1.5;
+    color: var(--soft);
+    margin: 0;
+  }
+
+  .go {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    color: var(--primary);
+  }
+
+  .kicker {
+    font-weight: 500;
+  }
+
+  @media (max-width: 44rem) {
+    .road-head {
+      text-align: left;
+    }
+
+    ol {
+      padding-top: 2.5rem;
+    }
+
+    .stop {
+      grid-template-columns: 3.25rem 1fr;
+      min-height: 0;
+      padding: 1.25rem 0;
+    }
+
+    .pin,
+    .left .pin,
+    .right .pin {
+      grid-column: 1;
+      margin: 0;
+    }
+
+    .left .pin {
+      justify-self: start;
+    }
+
+    .right .pin {
+      justify-self: end;
+      margin-right: 0.35rem;
+    }
+
+    .left .stop-card,
+    .right .stop-card {
+      grid-column: 2;
+      justify-self: stretch;
+      text-align: left;
+      max-width: none;
+      margin-left: 0.75rem;
+    }
+
+    .asphalt {
+      stroke-width: 20;
+    }
+  }
+</style>

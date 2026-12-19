@@ -1,0 +1,155 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  trip: CollectionEntry<'travel'>;
+  size?: 'lg' | 'md';
+  eager?: boolean;
+}
+
+const { trip, size = 'md', eager = false } = Astro.props;
+const { title, place, country, code, cover, coverAlt, order } = trip.data;
+// The big word on a "Greetings from" card: the first part of the title
+const big = title.split(/,| & /)[0].trim();
+const stampCode = (code ?? country.slice(0, 3)).toUpperCase();
+---
+
+<div class:list={['front', size, { photo: cover }]}>
+  {
+    cover ? (
+      <img src={cover} alt={coverAlt ?? ''} loading={eager ? 'eager' : 'lazy'} width="1200" height="800" />
+    ) : (
+      <div class="greeting" aria-hidden="true">
+        <span class="from">Greetings from</span>
+        <span class="big">{big}</span>
+        <span class="where">
+          {place === big ? country : `${place} · ${country}`}
+        </span>
+      </div>
+    )
+  }
+  <span class="postmark" aria-hidden="true">
+    <span>{stampCode}</span>
+    <small>No. {String(order).padStart(2, '0')}</small>
+  </span>
+</div>
+
+<style>
+  .front {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--surface);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--text) 8%, transparent),
+      0 10px 24px -14px color-mix(in srgb, var(--text) 45%, transparent);
+    /* White postcard border */
+    padding: 0.55rem;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 2px;
+    filter: saturate(0.95) contrast(1.02);
+  }
+
+  .greeting {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    padding: 1rem;
+    text-align: center;
+    border-radius: 2px;
+    color: var(--travel);
+    background:
+      radial-gradient(circle at 75% 20%, transparent 0 30%, color-mix(in srgb, var(--paper-2) 70%, transparent) 70%),
+      radial-gradient(color-mix(in srgb, var(--travel) 30%, transparent) 1px, transparent 1.7px) 0 0 / 7px 7px,
+      var(--paper-2);
+  }
+
+  .from {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+
+  .big {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.9rem, 4.2vw, 2.6rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    margin: 0.3rem 0 0.5rem;
+    text-shadow: 2px 2px 0 var(--surface);
+  }
+
+  .lg .big {
+    font-size: clamp(2.6rem, 8vw, 6.5rem);
+  }
+
+  .lg .from {
+    font-size: 1.4rem;
+  }
+
+  .where {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .postmark {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.1rem;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    width: 4.2rem;
+    height: 4.2rem;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--text) 55%, transparent);
+    outline: 1px dashed color-mix(in srgb, var(--text) 35%, transparent);
+    outline-offset: 3px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1;
+    color: color-mix(in srgb, var(--text) 70%, transparent);
+    transform: rotate(-12deg);
+    mix-blend-mode: multiply;
+  }
+
+  .photo .postmark {
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.8);
+    outline-color: rgb(255 255 255 / 0.6);
+    mix-blend-mode: normal;
+  }
+
+  .postmark small {
+    font-size: 0.55rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    margin-top: 0.2rem;
+  }
+
+  .lg .postmark {
+    width: 5.5rem;
+    height: 5.5rem;
+    font-size: 1.2rem;
+    top: 1.5rem;
+    right: 1.5rem;
+  }
+</style>
