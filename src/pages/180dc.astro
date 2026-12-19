@@ -9,7 +9,7 @@ const chapters = await getRoles('180dc');
 ---
 
 <Layout tone="180dc" title="180DC" description="Lakshya Tiwari's 180 Degrees Consulting journey.">
-  <PageHead section="180dc" title="Consulting for social impact.">
+  <PageHead section="180dc" title="Consulting for" accent="social impact.">
     <p>
       My journey with <a href="https://www.180dc.org" target="_blank" rel="noopener"
         >180 Degrees Consulting</a
@@ -18,5 +18,5 @@ const chapters = await getRoles('180dc');
     </p>
   </PageHead>
 
-  {chapters.map((entry, i) => <RoleEntry entry={entry} index={i} />)}
+  {chapters.map((entry) => <RoleEntry entry={entry} />)}
 </Layout>

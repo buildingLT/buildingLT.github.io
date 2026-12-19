@@ -2,34 +2,27 @@
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Article from '../../components/Article.astro';
-import TripStamp from '../../components/TripStamp.astro';
 import { formatDate, getTrips } from '../../lib/content';
 
 export async function getStaticPaths() {
   const trips = await getTrips();
-  return trips.map((trip, index) => ({ params: { slug: trip.id }, props: { trip, index } }));
+  return trips.map((trip) => ({ params: { slug: trip.id }, props: { trip } }));
 }
 
-const { trip, index } = Astro.props;
+const { trip } = Astro.props;
 const { Content } = await render(trip);
 const d = trip.data;
 ---
 
-<Layout
-  tone="travel"
-  title={d.title}
-  description={d.excerpt ?? `${d.place}, ${d.country}`}
-  image={d.cover}
-  type="article"
->
+<Layout tone="travel" title={d.title} description={d.excerpt ?? `${d.place}, ${d.country}`} image={d.cover} type="article">
   <Article
     back={{ href: '/travel', label: 'All trips' }}
+    kicker={`${d.place}, ${d.country}`}
     title={d.title}
-    meta={[`${d.place}, ${d.country}`, formatDate(d.date, { month: 'long', year: 'numeric' }), d.days ? `${d.days} days` : '']}
+    meta={[formatDate(d.date, { month: 'long', year: 'numeric' }), d.days ? `${d.days} days` : '']}
     cover={d.cover}
     coverAlt={d.coverAlt}
   >
-    <TripStamp slot="stamp" trip={trip} index={index} />
     <Content />
   </Article>
 </Layout>

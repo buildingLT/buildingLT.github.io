@@ -1,71 +1,66 @@
 /**
  * Everything about you that appears in more than one place lives here.
- * Edit this file to change your name, intro, links or the homepage details.
+ * Edit this file to change your name, headline, intro, "now" note or links.
  */
 export const site = {
   name: 'Lakshya Tiwari',
-  /** Shown under your name on the homepage and used as the default page description */
-  intro: 'Product manager on a founding team, building things people come back to.',
-  description: 'Lakshya Tiwari: product, consulting for social impact, and travel.',
+  /** Homepage headline: the accent part is set in the italic accent colour */
+  headline: { lead: 'Building user experiences', accent: 'worth coming back to.' },
+  intro:
+    'I’m Lakshya, a product manager on FOLO’s founding team. I work on onboarding: the first five minutes that decide whether someone stays.',
+  description: 'Lakshya Tiwari: product, writing, consulting for social impact, and travel.',
   email: 'lakshya.tiwari1201@gmail.com',
   linkedin: 'https://www.linkedin.com/in/lakshya-tiwari/',
   portrait: '/images/portrait.jpg',
+  location: 'Bengaluru',
 
-  /** The label/value rows on the homepage passport page */
-  details: [
-    { term: 'Now', value: 'Associate Product Manager at FOLO' },
-    { term: 'Before', value: 'Forex cards at Niyo' },
-    { term: 'Based in', value: 'Bengaluru' },
-  ],
+  /** A short "what I'm up to" note on the homepage. Update it whenever life changes. */
+  now: {
+    updated: 'Dec 2026',
+    text: 'Leading onboarding at FOLO, writing my first product teardowns, and planning the next trip.',
+  },
 
-  /** Second line of the passport strip (A–Z and spaces only) */
-  mrzTagline: 'PRODUCT ONBOARDING GROWTH BENGALURU',
-
-  /** Optional: put a PDF in public/ and set this to e.g. '/resume.pdf' to show a Resume link */
-  resume: '',
+  /** The closing line above the contact buttons */
+  contactLine: 'Talk to me about onboarding, nonprofits, or where to go next.',
 };
 
-/** The sections, in nav order. A section is hidden from nav and homepage when `show` is false. */
+/** The sections, in nav order. Writing hides itself until a post is published. */
 export const sections = [
   {
     key: 'career',
     href: '/career',
-    label: 'Career',
-    date: 'Since Dec 2024',
-    ink: 'var(--navy)',
-    shape: 'rect',
-    tilt: -4,
-    blurb: 'Onboarding and growth at FOLO and Niyo.',
-  },
-  {
-    key: '180dc',
-    href: '/180dc',
-    label: '180DC',
-    date: 'Since Sep 2024',
-    ink: 'var(--dc-green-deep)',
-    shape: 'oval',
-    tilt: 3,
-    blurb: 'Founding a branch, then the Global Leadership Team.',
+    label: 'Work',
+    kicker: 'Building',
+    title: 'Onboarding & growth',
+    blurb: 'What I’m building at FOLO, and what I learned at Niyo.',
+    accent: 'var(--work)',
   },
   {
     key: 'writing',
     href: '/writing',
     label: 'Writing',
-    date: 'Notes & teardowns',
-    ink: 'var(--plum)',
-    shape: 'dashed',
-    tilt: -3,
-    blurb: 'Product teardowns, case notes and things I’m figuring out.',
+    kicker: 'Thinking',
+    title: 'Product teardowns',
+    blurb: 'How great products win the first session, and what I’d change.',
+    accent: 'var(--writing)',
+  },
+  {
+    key: '180dc',
+    href: '/180dc',
+    label: '180DC',
+    kicker: 'Giving back',
+    title: 'Consulting for impact',
+    blurb: 'From founding a 180 Degrees Consulting branch to the Global Leadership Team.',
+    accent: 'var(--dc)',
   },
   {
     key: 'travel',
     href: '/travel',
     label: 'Travel',
-    date: 'Always open',
-    ink: 'var(--vermilion)',
-    shape: 'double',
-    tilt: -2,
-    blurb: 'Trips, notes and photos from the road.',
+    kicker: 'Wandering',
+    title: 'Notes from the road',
+    blurb: 'Trips, photos, and the odd lesson from somewhere new.',
+    accent: 'var(--travel)',
   },
 ] as const;
 

@@ -1,30 +1,37 @@
 ---
-import Stamp from './Stamp.astro';
 import { sections, type SectionKey } from '../data/site';
 
 interface Props {
   section: SectionKey;
+  /** Plain part of the headline */
   title: string;
+  /** Optional italic accent that follows it */
+  accent?: string;
 }
 
-const { section, title } = Astro.props;
+const { section, title, accent } = Astro.props;
 const s = sections.find((x) => x.key === section)!;
 ---
 
-<header class="page-head">
-  <Stamp label={s.label} date={s.date} ink={s.ink} shape={s.shape} tilt={s.tilt} land />
-  <h1>{title}</h1>
+<header class="page-head rise">
+  <span class="kicker">{s.kicker} · {s.label}</span>
+  <h1>{title}{accent && <> <span class="accent">{accent}</span></>}</h1>
   <div class="lede"><slot /></div>
 </header>
 
 <style>
   .page-head {
-    max-width: var(--measure);
-    margin-bottom: 3.5rem;
+    max-width: 48rem;
+    margin-bottom: 4rem;
   }
 
-  .page-head > :global(.stamp) {
-    margin-bottom: 2.25rem;
+  .kicker {
+    display: block;
+    margin-bottom: 1.25rem;
+  }
+
+  h1 {
+    margin-bottom: 1.5rem;
   }
 
   .lede :global(p:last-child) {

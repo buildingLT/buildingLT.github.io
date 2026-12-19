@@ -3,7 +3,7 @@
 title: Ten days in Kyoto
 place: Kyoto
 country: Japan
-code: JPN              # 3 letters, printed on the stamp
+code: JPN              # 3 letters, shown when there is no cover photo
 date: 2025-04-12       # when the trip started
 days: 10
 excerpt: One or two lines that show on the Travel page.

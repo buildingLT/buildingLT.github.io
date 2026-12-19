@@ -17,12 +17,9 @@ const d = post.data;
 <Layout tone="writing" title={d.title} description={d.excerpt} type="article">
   <Article
     back={{ href: '/writing', label: 'All writing' }}
+    kicker={d.kind}
     title={d.title}
-    meta={[
-      d.kind.toUpperCase(),
-      formatDate(d.date, { day: 'numeric', month: 'long', year: 'numeric' }),
-      `${readingTime(post.body)} min read`,
-    ]}
+    meta={[formatDate(d.date, { day: 'numeric', month: 'long', year: 'numeric' }), `${readingTime(post.body)} min read`]}
   >
     <Content />
   </Article>
