@@ -21,7 +21,7 @@ const role = z.object({
   url: z.string().url().optional(),
   /** Lower numbers appear first */
   order: z.number().default(100),
-  /** Up to ~4 headline numbers, shown as stamps */
+  /** Up to ~4 headline numbers, shown as highlight pills */
   metrics: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
   /** Short tags such as skills or areas */
   tags: z.array(z.string()).default([]),
@@ -40,10 +40,10 @@ const travel = defineCollection({
     title: z.string(),
     place: z.string(),
     country: z.string(),
-    /** Three-letter code printed on the stamp, e.g. JPN */
+    /** Three-letter code shown when there is no cover, e.g. JPN */
     code: z.string().max(3).optional(),
     date: z.coerce.date(),
-    /** Number of days, shown on the stamp */
+    /** Number of days */
     days: z.number().optional(),
     excerpt: z.string().optional(),
     /** Path to an image in public/, e.g. /images/travel/kyoto.jpg */

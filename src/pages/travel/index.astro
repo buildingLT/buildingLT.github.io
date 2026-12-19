@@ -1,8 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageHead from '../../components/PageHead.astro';
-import TripStamp from '../../components/TripStamp.astro';
-import { getTrips } from '../../lib/content';
+import { formatDate, getTrips } from '../../lib/content';
 
 // Trips live in src/content/travel/*.md
 const trips = await getTrips();
@@ -10,7 +9,7 @@ const countries = new Set(trips.map((t) => t.data.country)).size;
 ---
 
 <Layout tone="travel" title="Travel" description="Trip writeups and photos.">
-  <PageHead section="travel" title="Notes from the road.">
+  <PageHead section="travel" title="Notes from" accent="the road.">
     {
       trips.length ? (
         <p>
@@ -28,8 +27,8 @@ const countries = new Set(trips.map((t) => t.data.country)).size;
       <ul class="trips">
         {trips.map((trip, i) => (
           <li>
-            <a href={`/travel/${trip.id}`} class="card">
-              {trip.data.cover && (
+            <a href={`/travel/${trip.id}`} class="card trip">
+              {trip.data.cover ? (
                 <img
                   src={trip.data.cover}
                   alt={trip.data.coverAlt ?? ''}
@@ -37,15 +36,22 @@ const countries = new Set(trips.map((t) => t.data.country)).size;
                   width="800"
                   height="560"
                 />
+              ) : (
+                <div class="nocover" aria-hidden="true">
+                  {(trip.data.code ?? trip.data.country).toUpperCase()}
+                </div>
               )}
-              <div class="stamp-slot" class:list={{ over: trip.data.cover }}>
-                <TripStamp trip={trip} index={i} />
+              <div class="body">
+                <span class="kicker">
+                  {trip.data.place}, {trip.data.country}
+                </span>
+                <h2>{trip.data.title}</h2>
+                {trip.data.excerpt && <p>{trip.data.excerpt}</p>}
+                <span class="meta">
+                  {formatDate(trip.data.date)}
+                  {trip.data.days && ` · ${trip.data.days} days`}
+                </span>
               </div>
-              <h2>{trip.data.title}</h2>
-              <p class="meta">
-                {trip.data.place}, {trip.data.country}
-              </p>
-              {trip.data.excerpt && <p class="excerpt">{trip.data.excerpt}</p>}
             </a>
           </li>
         ))}
@@ -57,67 +63,53 @@ const countries = new Set(trips.map((t) => t.data.country)).size;
 <style>
   .trips {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-    gap: 3.5rem 2.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+    gap: 1.25rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  .card {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    text-decoration: none;
+  .trip {
+    height: 100%;
+    overflow: hidden;
   }
 
-  .card img {
+  .trip img,
+  .nocover {
+    display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 10 / 7;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
-    border-radius: 4px;
-    margin-bottom: 1.25rem;
-    transition: filter 0.2s;
   }
 
-  .card:hover img {
-    filter: saturate(1.1) brightness(1.03);
+  .nocover {
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--coral) 30%, transparent), transparent 60%),
+      var(--surface-2);
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: color-mix(in srgb, var(--coral) 80%, var(--text));
   }
 
-  .stamp-slot {
-    margin-bottom: 1.1rem;
-  }
-
-  /* With a cover photo, the stamp is pressed onto its corner */
-  .stamp-slot.over {
-    position: absolute;
-    top: 0.9rem;
-    right: 0.9rem;
-    margin: 0;
-    background: color-mix(in srgb, var(--paper) 88%, transparent);
-    border-radius: 0.7rem;
-  }
-
-  .stamp-slot :global(.stamp) {
-    mix-blend-mode: normal;
+  .body {
+    padding: 1.5rem;
   }
 
   h2 {
-    margin: 0 0 0.3rem;
-    font-size: 1.45rem;
+    font-size: 1.5rem;
+    margin: 0.5rem 0;
   }
 
-  .card:hover h2 {
-    color: var(--accent);
-  }
-
-  .meta {
-    margin: 0 0 0.6rem;
-  }
-
-  .excerpt {
-    margin: 0;
-    color: var(--muted);
+  .body p {
+    color: var(--soft);
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin-bottom: 0.9rem;
   }
 </style>

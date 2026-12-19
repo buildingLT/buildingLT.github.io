@@ -6,9 +6,9 @@ import { getVisibleSections } from '../lib/content';
 interface Props {
   title?: string;
   description?: string;
-  /** Sets the page's accent ink */
+  /** Sets the page's accent colour */
   tone?: 'home' | 'career' | '180dc' | 'travel' | 'writing';
-  /** Absolute or root-relative image for link previews */
+  /** Root-relative image for link previews */
   image?: string;
   type?: 'website' | 'article';
 }
@@ -39,7 +39,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#f3f4f6" />
+    <meta name="theme-color" content="#0f1115" />
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={site.name} />
@@ -53,13 +53,13 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Space+Grotesk:wght@400;500;700&display=swap"
     />
   </head>
   <body data-tone={tone}>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="container site-header">
-      <a href="/" class="name">{site.name}</a>
+      <a href="/" class="name"><span class="dot" aria-hidden="true"></span>{site.name}</a>
       <nav aria-label="Sections">
         {
           nav.map((item) => (
@@ -76,12 +76,10 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     </main>
 
     <footer class="container site-footer">
-      <p>
-        Write to me at <a href={`mailto:${site.email}`}>{site.email}</a>
-      </p>
+      <span>{site.name} · {site.location}</span>
       <ul>
+        <li><a href={`mailto:${site.email}`}>Email</a></li>
         <li><a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
-        {site.resume && <li><a href={site.resume}>Resume</a></li>}
       </ul>
     </footer>
   </body>
@@ -91,79 +89,92 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   .site-header {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    padding-top: 1.75rem;
-    padding-bottom: 3.5rem;
+    gap: 0.75rem 1.5rem;
+    padding-top: 1.6rem;
+    padding-bottom: 3rem;
     font-family: var(--font-display);
   }
 
   .name {
-    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.05rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
     text-decoration: none;
     white-space: nowrap;
   }
 
+  .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--lime);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--lime) 70%, transparent);
+  }
+
   .name:hover {
-    color: var(--navy);
+    color: var(--text);
   }
 
   nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.4rem;
-    font-size: 1rem;
+    gap: 0.25rem;
+    font-size: 0.98rem;
   }
 
   nav a {
-    text-decoration: none;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
     color: var(--muted);
-    padding-bottom: 0.2rem;
-    border-bottom: 2px solid transparent;
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      background 0.2s;
   }
 
   nav a:hover {
-    color: var(--navy);
+    color: var(--text);
+    background: var(--surface);
   }
 
   nav a[aria-current='page'] {
-    color: var(--navy);
-    border-bottom-color: var(--gold);
+    color: var(--text);
+    background: var(--surface-2);
   }
 
   .site-footer {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: baseline;
-    gap: 0.5rem 2rem;
-    margin-top: 7rem;
-    padding-top: 1.5rem;
-    padding-bottom: 3rem;
-    /* A rule that respects the container's side padding */
-    background: linear-gradient(var(--rule), var(--rule)) center top / calc(100% - 2.5rem) 1px no-repeat;
-    font-size: 1rem;
+    gap: 0.75rem 2rem;
+    margin-top: 6rem;
+    padding-top: 1.75rem;
+    padding-bottom: 2.5rem;
+    background: linear-gradient(var(--line), var(--line)) center top / calc(100% - 3rem) 1px no-repeat;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
     color: var(--muted);
-  }
-
-  .site-footer p {
-    margin: 0;
   }
 
   .site-footer ul {
     display: flex;
-    gap: 1.4rem;
+    gap: 1.5rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  @media (max-width: 480px) {
+  .site-footer a {
+    text-decoration: none;
+  }
+
+  @media (max-width: 34rem) {
     nav {
-      gap: 0.25rem 1rem;
+      margin-left: -0.8rem;
     }
   }
 </style>

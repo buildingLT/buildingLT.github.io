@@ -8,7 +8,7 @@ start: Jan 2025
 # url: https://example.com
 order: 3               # lower numbers appear first
 summary: One line on what you owned.
-metrics:               # optional, up to ~4
+metrics:               # optional highlights, up to ~4
   - value: +20%
     label: what moved
 tags: [Area, Skill]

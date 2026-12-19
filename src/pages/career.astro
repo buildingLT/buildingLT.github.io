@@ -8,13 +8,13 @@ import { getRoles } from '../lib/content';
 const roles = await getRoles('career');
 ---
 
-<Layout tone="career" title="Career" description="Lakshya Tiwari's work in product at FOLO and Niyo.">
-  <PageHead section="career" title="Onboarding, growth, and the first five minutes.">
+<Layout tone="career" title="Work" description="What Lakshya Tiwari is building at FOLO, and before that at Niyo.">
+  <PageHead section="career" title="Onboarding, growth, and the" accent="first five minutes.">
     <p>
       I work on the moments that decide whether someone sticks around. Right now that’s at FOLO;
       before that, forex cards at Niyo.
     </p>
   </PageHead>
 
-  {roles.map((entry, i) => <RoleEntry entry={entry} index={i} />)}
+  {roles.map((entry) => <RoleEntry entry={entry} />)}
 </Layout>

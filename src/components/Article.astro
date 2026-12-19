@@ -2,22 +2,23 @@
 /** Shared shell for a single travel or writing post */
 interface Props {
   back: { href: string; label: string };
+  kicker: string;
   title: string;
   meta: string[];
   cover?: string;
   coverAlt?: string;
 }
 
-const { back, title, meta, cover, coverAlt } = Astro.props;
+const { back, kicker, title, meta, cover, coverAlt } = Astro.props;
 ---
 
 <article class="article">
   <a class="back meta" href={back.href}>← {back.label}</a>
-  <div class="head">
-    <slot name="stamp" />
+  <header class="head rise">
+    <span class="kicker">{kicker}</span>
     <h1>{title}</h1>
     <p class="meta">{meta.filter(Boolean).join('  ·  ')}</p>
-  </div>
+  </header>
   {cover && <img class="cover" src={cover} alt={coverAlt ?? ''} width="1200" height="760" />}
   <div class="md body">
     <slot />
@@ -37,16 +38,12 @@ const { back, title, meta, cover, coverAlt } = Astro.props;
   }
 
   .head {
-    max-width: var(--measure);
-  }
-
-  .head > :global(.stamp) {
-    margin-bottom: 2rem;
+    max-width: 48rem;
   }
 
   h1 {
-    font-size: clamp(2.2rem, 6vw, 3.75rem);
-    margin-bottom: 0.9rem;
+    font-size: clamp(2.3rem, 5.5vw, 3.9rem);
+    margin: 1rem 0 1.1rem;
   }
 
   .head .meta {
@@ -58,14 +55,15 @@ const { back, title, meta, cover, coverAlt } = Astro.props;
     display: block;
     width: 100%;
     height: auto;
-    max-height: 34rem;
+    max-height: 36rem;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: var(--radius);
     margin-bottom: 3rem;
   }
 
   .body {
     max-width: var(--measure);
+    font-size: 1.25rem;
   }
 
   .end {

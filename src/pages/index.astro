@@ -1,265 +1,355 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Stamp from '../components/Stamp.astro';
 import { site } from '../data/site';
 import { formatDate, getPosts, getTrips, getVisibleSections } from '../lib/content';
 
-// Two lines styled after a passport's machine-readable zone, padded with "<" to 44 characters.
-const clean = (t: string) => t.toUpperCase().replace(/[^A-Z ]/g, '').trim().replace(/\s+/g, '<<');
-const pad = (t: string) => t.padEnd(44, '<').slice(0, 44);
-const [first, ...rest] = site.name.split(' ');
-const mrzLines = [pad(`P<IND${clean(rest.join(' '))}<<${clean(first)}`), pad(clean(site.mrzTagline))];
-
 const sections = await getVisibleSections();
 
-// The latest three published trips and posts, newest first
+// The newest three published posts and trips
 const latest = [
-  ...(await getPosts()).map((p) => ({ href: `/writing/${p.id}`, title: p.data.title, kind: p.data.kind, date: p.data.date })),
-  ...(await getTrips()).map((t) => ({ href: `/travel/${t.id}`, title: t.data.title, kind: 'Travel', date: t.data.date })),
+  ...(await getPosts()).map((p) => ({
+    href: `/writing/${p.id}`,
+    title: p.data.title,
+    kind: p.data.kind,
+    excerpt: p.data.excerpt,
+    date: p.data.date,
+    cover: undefined as string | undefined,
+    accent: 'var(--lavender)',
+  })),
+  ...(await getTrips()).map((t) => ({
+    href: `/travel/${t.id}`,
+    title: t.data.title,
+    kind: `Travel · ${t.data.country}`,
+    excerpt: t.data.excerpt,
+    date: t.data.date,
+    cover: t.data.cover,
+    accent: 'var(--coral)',
+  })),
 ]
   .sort((a, b) => b.date.valueOf() - a.date.valueOf())
   .slice(0, 3);
 ---
 
 <Layout tone="home">
-  <section class="datapage" aria-label="About me">
-    <img
-      class="photo"
-      src={site.portrait}
-      alt={`Portrait of ${site.name}`}
-      width="560"
-      height="720"
-      fetchpriority="high"
-    />
-    <div class="fields">
-      <h1>{site.name}</h1>
-      <p class="intro">{site.intro}</p>
-      <dl>
-        {
-          site.details.map((d) => (
-            <div>
-              <dt>{d.term}</dt>
-              <dd>{d.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
+  <section class="hero">
+    <div class="copy rise">
+      <h1>{site.headline.lead} <span class="accent">{site.headline.accent}</span></h1>
+      <p class="lede">{site.intro}</p>
+      <div class="cta">
+        <a class="btn primary" href={sections.find((s) => s.key === 'writing') ? '/writing' : '/career'}>
+          Explore my work
+        </a>
+        <a class="btn" href="#contact">Say hello</a>
+      </div>
     </div>
-    <div class="mrz" aria-hidden="true">
-      {mrzLines.map((line) => <span>{line}</span>)}
+    <div class="photo rise" style="--d: 120ms">
+      <img src={site.portrait} alt={`Portrait of ${site.name}`} width="560" height="720" fetchpriority="high" />
     </div>
   </section>
 
-  <ul class="visas" style={`--cols: ${sections.length}`}>
-    {
-      sections.map((s, i) => (
-        <li>
-          <Stamp
-            href={s.href}
-            label={s.label}
-            date={s.date}
-            ink={s.ink}
-            shape={s.shape}
-            tilt={s.tilt}
-            land
-            delay={250 + i * 140}
-          />
-          <p>{s.blurb}</p>
-        </li>
-      ))
-    }
-  </ul>
+  <section class="now card rise" style="--d: 220ms" aria-label="What I'm doing now">
+    <span class="pulse" aria-hidden="true"></span>
+    <span class="label">Now</span>
+    <p>{site.now.text}</p>
+    <span class="meta">Updated {site.now.updated}</span>
+  </section>
+
+  <section class="block" aria-labelledby="what-h">
+    <h2 id="what-h">What I spend my time on</h2>
+    <ul class="pillars">
+      {
+        sections.map((s, i) => (
+          <li>
+            <a class="card pillar" href={s.href} style={`--card-accent: ${s.accent}`}>
+              <span class="num" style={`color: ${s.accent}`}>
+                {String(i + 1).padStart(2, '0')} · {s.kicker}
+              </span>
+              <h3>{s.title}</h3>
+              <p>{s.blurb}</p>
+              <span class="go" style={`color: ${s.accent}`}>
+                {s.label} →
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 
   {
     latest.length > 0 && (
-      <section class="latest" aria-labelledby="latest-h">
+      <section class="block" aria-labelledby="latest-h">
         <h2 id="latest-h">Latest</h2>
-        <ol>
+        <ul class="latest">
           {latest.map((item) => (
             <li>
-              <span class="meta">{formatDate(item.date)}</span>
-              <a href={item.href}>{item.title}</a>
-              <span class="meta kind">{item.kind}</span>
+              <a class="card item" href={item.href} style={`--card-accent: ${item.accent}`}>
+                {item.cover ? (
+                  <img src={item.cover} alt="" loading="lazy" width="640" height="400" />
+                ) : (
+                  <div class="art" aria-hidden="true" style={`--a: ${item.accent}`}>
+                    {item.kind.split(' ')[0]}
+                  </div>
+                )}
+                <div class="body">
+                  <span class="meta" style={`color: ${item.accent}`}>
+                    {item.kind}
+                  </span>
+                  <h3>{item.title}</h3>
+                  {item.excerpt && <p>{item.excerpt}</p>}
+                  <span class="meta">{formatDate(item.date)}</span>
+                </div>
+              </a>
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
     )
   }
+
+  <section id="contact" class="contact card">
+    <h2>{site.contactLine}</h2>
+    <div class="cta">
+      <a class="btn primary" href={`mailto:${site.email}`}>Write to me</a>
+      <a class="btn" href={site.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+  </section>
 </Layout>
 
 <style>
-  .datapage {
+  .hero {
     display: grid;
-    grid-template-columns: 12.5rem 1fr;
-    grid-template-areas:
-      'photo fields'
-      'mrz mrz';
-    gap: 2.5rem 2.75rem;
-    align-items: start;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 3.5rem;
+    align-items: center;
+    padding: 1.5rem 0 3.5rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.6rem, 5.6vw, 4.4rem);
+    margin-bottom: 1.6rem;
+  }
+
+  .hero .accent {
+    font-size: 1.04em;
+  }
+
+  .hero .lede {
+    max-width: 36rem;
+    margin-bottom: 2rem;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   .photo {
-    grid-area: photo;
+    position: relative;
+  }
+
+  .photo::before {
+    content: '';
+    position: absolute;
+    inset: 12% -6% -6% 12%;
+    border-radius: 24px;
+    background: radial-gradient(circle at 70% 70%, color-mix(in srgb, var(--lime) 35%, transparent), transparent 65%);
+    filter: blur(30px);
+    z-index: -1;
+  }
+
+  .photo img {
+    display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 35 / 45;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
-    border-radius: 3px;
-    filter: saturate(0.92);
+    border-radius: 22px;
+    border: 1px solid var(--line);
   }
 
-  .fields {
-    grid-area: fields;
+  .now {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: baseline;
+    gap: 0.9rem;
+    padding: 1.1rem 1.5rem;
   }
 
-  .fields h1 {
+  .pulse {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--lime);
+    align-self: center;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--lime) 60%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse {
+      animation: pulse 2.4s infinite;
+    }
+    @keyframes pulse {
+      70% {
+        box-shadow: 0 0 0 10px transparent;
+      }
+    }
+  }
+
+  .now .label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--lime);
+  }
+
+  .now p {
+    margin: 0;
+    color: var(--soft);
+  }
+
+  .block {
+    margin-top: 6rem;
+  }
+
+  .block > h2 {
+    margin-bottom: 1.75rem;
+  }
+
+  .pillars,
+  .latest {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pillar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.75rem;
+    min-height: 15rem;
+  }
+
+  .num,
+  .go {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+  }
+
+  .pillar h3 {
+    font-size: 1.45rem;
+    margin: 0.9rem 0 0.6rem;
+  }
+
+  .pillar p {
+    color: var(--soft);
+    font-size: 1.1rem;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+  }
+
+  .go {
+    margin-top: auto;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+
+  .pillar:hover .go,
+  .pillar:focus-visible .go {
+    opacity: 1;
+    transform: none;
+  }
+
+  .item {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .art {
+    display: flex;
+    align-items: flex-end;
+    padding: 1.25rem 1.5rem;
+    aspect-ratio: 16 / 10;
+    background:
+      radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--a) 40%, transparent), transparent 60%),
+      var(--surface-2);
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: color-mix(in srgb, var(--a) 85%, var(--text));
+  }
+
+  .item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .item .body {
+    padding: 1.5rem;
+  }
+
+  .item h3 {
+    font-size: 1.35rem;
+    margin: 0.5rem 0;
+  }
+
+  .item p {
+    color: var(--soft);
+    font-size: 1.05rem;
+    line-height: 1.5;
     margin-bottom: 0.9rem;
   }
 
-  .intro {
-    max-width: 30rem;
-    font-size: clamp(1.2rem, 2.4vw, 1.45rem);
-    line-height: 1.5;
+  .contact {
+    margin-top: 6rem;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    background:
+      radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--lime) 14%, transparent), transparent 55%),
+      var(--surface);
   }
 
-  dl {
-    display: grid;
-    gap: 0.35rem;
-    margin: 1.75rem 0 0;
+  .contact h2 {
+    max-width: 34rem;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    margin-bottom: 1.75rem;
   }
 
-  dl div {
-    display: grid;
-    grid-template-columns: 6rem 1fr;
-    gap: 1rem;
-  }
-
-  dt {
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    color: var(--muted);
-    padding-top: 0.15rem;
-  }
-
-  dd {
-    margin: 0;
-  }
-
-  /* The one bold element: a machine-readable strip across the data page */
-  .mrz {
-    grid-area: mrz;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--rule);
-    overflow: hidden;
-    container-type: inline-size;
-    font-family: var(--font-mono);
-    letter-spacing: 0.08em;
-    line-height: 1.35;
-    white-space: nowrap;
-    color: color-mix(in srgb, var(--navy) 78%, var(--paper));
-  }
-
-  /* Size the 44 characters (0.6em advance + 0.08em tracking, with slack) to fill the row */
-  .mrz span {
-    font-size: calc(100cqi / (44 * 0.7));
-  }
-
-  .visas {
-    display: grid;
-    grid-template-columns: repeat(var(--cols, 3), 1fr);
-    gap: 2.5rem 2rem;
-    list-style: none;
-    margin: 5rem 0 0;
-    padding: 0;
-  }
-
-  .visas li {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
-  }
-
-  .visas p {
-    margin: 0;
-    max-width: 16rem;
-    color: var(--muted);
-  }
-
-  .latest {
-    margin-top: 5.5rem;
-  }
-
-  .latest h2 {
-    margin: 0 0 1rem;
-    font-size: 1.1rem;
-    color: var(--muted);
-  }
-
-  .latest ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .latest li {
-    display: grid;
-    grid-template-columns: 6rem 1fr auto;
-    align-items: baseline;
-    gap: 1.5rem;
-    padding: 0.85rem 0;
-    border-top: 1px solid var(--rule);
-  }
-
-  .latest a {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .kind {
-    text-transform: uppercase;
-  }
-
-  @media (max-width: 62rem) {
-    .visas {
-      grid-template-columns: repeat(min(var(--cols, 3), 2), 1fr);
-    }
-  }
-
-  @media (max-width: 44rem) {
-    .latest li {
+  @media (max-width: 52rem) {
+    .hero {
       grid-template-columns: 1fr;
-      gap: 0.15rem;
-    }
-
-    .latest .kind {
-      display: none;
-    }
-
-    .datapage {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        'photo'
-        'fields'
-        'mrz';
-      gap: 1.75rem;
+      gap: 2.5rem;
+      padding-top: 0;
     }
 
     .photo {
-      width: 9rem;
+      order: -1;
+      max-width: 15rem;
     }
 
-    .visas {
-      grid-template-columns: 1fr;
-      gap: 2.75rem;
-      margin-top: 3.5rem;
+    .now {
+      grid-template-columns: auto 1fr;
+      row-gap: 0.4rem;
     }
 
+    .now p,
+    .now .meta {
+      grid-column: 1 / -1;
+    }
+
+    .go {
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>
