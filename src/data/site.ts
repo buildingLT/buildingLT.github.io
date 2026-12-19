@@ -5,9 +5,9 @@
 export const site = {
   name: 'Lakshya Tiwari',
   /** Homepage headline: the accent part is set in the italic accent colour */
-  headline: { lead: 'Product manager obsessed with', accent: 'day one.' },
+  headline: { lead: 'Building user experiences', accent: 'worth coming back to.' },
   intro:
-    'I build the first five minutes of products, the moment someone decides whether to stay. I lead onboarding on FOLO’s founding team, write about products that get day one right, and consult for nonprofits with 180 Degrees Consulting.',
+    'I’m Lakshya, a product manager on FOLO’s founding team. I work on onboarding: the first five minutes that decide whether someone stays.',
   description: 'Lakshya Tiwari: product, writing, consulting for social impact, and travel.',
   email: 'lakshya.tiwari1201@gmail.com',
   linkedin: 'https://www.linkedin.com/in/lakshya-tiwari/',
