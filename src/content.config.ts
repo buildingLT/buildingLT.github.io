@@ -37,16 +37,22 @@ const dc = defineCollection({ loader: md('180dc'), schema: role });
 const travel = defineCollection({
   loader: md('travel'),
   schema: z.object({
+    /** Headline on the postcard, e.g. "Edinburgh & the Scottish Highlands" */
     title: z.string(),
+    /** Region or state, e.g. Scotland, Kerala */
     place: z.string(),
     country: z.string(),
-    /** Three-letter code shown when there is no cover, e.g. JPN */
+    /** Three-letter code on the postmark, e.g. GBR, IND */
     code: z.string().max(3).optional(),
-    date: z.coerce.date(),
-    /** Number of days */
-    days: z.number().optional(),
+    /** Position in the list: 1 is the most recent trip */
+    order: z.number(),
+    /** Free text for when it was, e.g. "Oct 2025" (optional) */
+    when: z.string().optional(),
+    /** Stops on a multi-place trip */
+    stops: z.array(z.string()).default([]),
+    /** One or two lines, written like a postcard */
     excerpt: z.string().optional(),
-    /** Path to an image in public/, e.g. /images/travel/kyoto.jpg */
+    /** Path to an image in public/, e.g. /images/travel/edinburgh/cover.jpg */
     cover: z.string().optional(),
     coverAlt: z.string().optional(),
     draft: z.boolean().default(false),

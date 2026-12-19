@@ -1,19 +1,18 @@
 ---
-# Copy this file, rename it (the file name becomes the URL: kyoto-2025.md → /travel/kyoto-2025)
+# Copy this file, rename it (the file name becomes the URL: kyoto.md → /travel/kyoto)
 title: Ten days in Kyoto
-place: Kyoto
+place: Kansai
 country: Japan
-code: JPN              # 3 letters, shown when there is no cover photo
-date: 2025-04-12       # when the trip started
-days: 10
-excerpt: One or two lines that show on the Travel page.
-# cover: /images/travel/kyoto.jpg   # put the image in public/images/travel/
+code: JPN              # 3 letters, printed on the postmark
+order: 12              # 1 = most recent trip; renumber when you add one
+# when: Apr 2025       # optional
+# stops: [Kyoto, Nara, Osaka]   # optional, for multi-stop trips
+excerpt: One or two lines, written like the back of a postcard.
+# cover: /images/travel/kyoto/cover.jpg   # put photos in public/images/travel/kyoto/
 # coverAlt: Describe the photo
 draft: true            # set to false (or delete) to publish
 ---
 
-Write the trip in Markdown.
+Write the trip in Markdown. Leave this empty and the page says the story is on its way.
 
-![Describe the photo](/images/travel/kyoto-1.jpg)
-
-Photos go in `public/images/travel/` and are referenced as `/images/travel/name.jpg`.
+![Describe the photo](/images/travel/kyoto/1.jpg)
