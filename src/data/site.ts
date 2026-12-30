@@ -46,9 +46,9 @@ export const journey = [
   },
   {
     title: 'INSEAD',
-    role: '',
-    when: '',
-    note: '',
+    role: 'Research Intern',
+    when: '2023',
+    note: 'Six months on “India through the Eyes of Google”, studying Indian consumer behaviour with Prof. Abhishek Borah.',
     href: '',
   },
   {
