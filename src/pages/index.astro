@@ -1,33 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Roadmap from '../components/Roadmap.astro';
 import { site } from '../data/site';
-import { formatDate, getPosts, getTrips, getVisibleSections } from '../lib/content';
-
-const sections = await getVisibleSections();
-
-// The newest three published posts and trips
-const latest = [
-  ...(await getPosts()).map((p) => ({
-    href: `/writing/${p.id}`,
-    title: p.data.title,
-    kind: p.data.kind,
-    excerpt: p.data.excerpt,
-    date: p.data.date,
-    cover: undefined as string | undefined,
-    accent: 'var(--writing)',
-  })),
-  ...(await getTrips()).map((t) => ({
-    href: `/travel/${t.id}`,
-    title: t.data.title,
-    kind: `Travel · ${t.data.country}`,
-    excerpt: t.data.excerpt,
-    date: t.data.date,
-    cover: t.data.cover,
-    accent: 'var(--travel)',
-  })),
-]
-  .sort((a, b) => b.date.valueOf() - a.date.valueOf())
-  .slice(0, 3);
 ---
 
 <Layout tone="home">
@@ -36,75 +10,15 @@ const latest = [
       <h1>{site.headline.lead} <span class="accent">{site.headline.accent}</span></h1>
       <p class="lede">{site.intro}</p>
       <div class="cta">
-        <a class="btn primary" href={sections.find((s) => s.key === 'writing') ? '/writing' : '/career'}>
-          Explore my work
-        </a>
-        <a class="btn" href="#contact">Say hello</a>
+        <a class="btn primary" href="#road">Take the road ↓</a>
+        <a class="btn" href={`mailto:${site.email}`}>Say hello</a>
       </div>
     </div>
   </section>
 
-  <section class="now card rise" style="--d: 220ms" aria-label="What I'm doing now">
-    <span class="pulse" aria-hidden="true"></span>
-    <span class="label">Now</span>
-    <p>{site.now.text}</p>
-    <span class="meta">Updated {site.now.updated}</span>
-  </section>
+  <Roadmap />
 
-  <section class="block" aria-labelledby="what-h">
-    <h2 id="what-h">What I spend my time on</h2>
-    <ul class="pillars">
-      {
-        sections.map((s, i) => (
-          <li>
-            <a class="card pillar" href={s.href} style={`--card-accent: ${s.accent}`}>
-              <span class="num" style={`color: ${s.accent}`}>
-                {String(i + 1).padStart(2, '0')} · {s.kicker}
-              </span>
-              <h3>{s.title}</h3>
-              <p>{s.blurb}</p>
-              <span class="go" style={`color: ${s.accent}`}>
-                {s.label} →
-              </span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  {
-    latest.length > 0 && (
-      <section class="block" aria-labelledby="latest-h">
-        <h2 id="latest-h">Latest</h2>
-        <ul class="latest">
-          {latest.map((item) => (
-            <li>
-              <a class="card item" href={item.href} style={`--card-accent: ${item.accent}`}>
-                {item.cover ? (
-                  <img src={item.cover} alt="" loading="lazy" width="640" height="400" />
-                ) : (
-                  <div class="art" aria-hidden="true" style={`--a: ${item.accent}`}>
-                    {item.kind.split(' ')[0]}
-                  </div>
-                )}
-                <div class="body">
-                  <span class="meta" style={`color: ${item.accent}`}>
-                    {item.kind}
-                  </span>
-                  <h3>{item.title}</h3>
-                  {item.excerpt && <p>{item.excerpt}</p>}
-                  <span class="meta">{formatDate(item.date)}</span>
-                </div>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-
-  <section id="contact" class="contact card">
+  <section class="contact">
     <h2>{site.contactLine}</h2>
     <div class="cta">
       <a class="btn primary" href={`mailto:${site.email}`}>Write to me</a>
@@ -115,7 +29,7 @@ const latest = [
 
 <style>
   .hero {
-    padding: 2.5rem 0 4rem;
+    padding: 3rem 0 2rem;
   }
 
   .copy {
@@ -142,180 +56,19 @@ const latest = [
     gap: 0.75rem;
   }
 
-  .now {
-    display: grid;
-    grid-template-columns: auto auto 1fr auto;
-    align-items: baseline;
-    gap: 0.9rem;
-    padding: 1.1rem 1.5rem;
-  }
-
-  .pulse {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: var(--primary);
-    align-self: center;
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 60%, transparent);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .pulse {
-      animation: pulse 2.4s infinite;
-    }
-    @keyframes pulse {
-      70% {
-        box-shadow: 0 0 0 10px transparent;
-      }
-    }
-  }
-
-  .now .label {
-    font-family: var(--font-display);
-    font-weight: 700;
-    color: var(--primary);
-  }
-
-  .now p {
-    margin: 0;
-    color: var(--soft);
-  }
-
-  .block {
-    margin-top: 6rem;
-  }
-
-  .block > h2 {
-    margin-bottom: 1.75rem;
-  }
-
-  .pillars,
-  .latest {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: 1.25rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .pillar {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 1.75rem;
-    min-height: 15rem;
-  }
-
-  .num,
-  .go {
-    font-family: var(--font-display);
-    font-size: 0.85rem;
-  }
-
-  .pillar h3 {
-    font-size: 1.45rem;
-    margin: 0.9rem 0 0.6rem;
-  }
-
-  .pillar p {
-    color: var(--soft);
-    font-size: 1.1rem;
-    line-height: 1.5;
-    margin-bottom: 1.25rem;
-  }
-
-  .go {
-    margin-top: auto;
-    opacity: 0;
-    transform: translateX(-4px);
-    transition:
-      opacity 0.2s,
-      transform 0.2s;
-  }
-
-  .pillar:hover .go,
-  .pillar:focus-visible .go {
-    opacity: 1;
-    transform: none;
-  }
-
-  .item {
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .art {
-    display: flex;
-    align-items: flex-end;
-    padding: 1.25rem 1.5rem;
-    aspect-ratio: 16 / 10;
-    background:
-      radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--a) 40%, transparent), transparent 60%),
-      var(--surface-2);
-    font-family: var(--font-display);
-    font-size: 2.4rem;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    color: color-mix(in srgb, var(--a) 85%, var(--text));
-  }
-
-  .item img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-  }
-
-  .item .body {
-    padding: 1.5rem;
-  }
-
-  .item h3 {
-    font-size: 1.35rem;
-    margin: 0.5rem 0;
-  }
-
-  .item p {
-    color: var(--soft);
-    font-size: 1.05rem;
-    line-height: 1.5;
-    margin-bottom: 0.9rem;
-  }
-
   .contact {
     margin-top: 6rem;
-    padding: clamp(2rem, 5vw, 3.5rem);
-    background:
-      radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 55%),
-      var(--surface);
+    padding-top: 3rem;
+    text-align: center;
   }
 
   .contact h2 {
     max-width: 34rem;
+    margin: 0 auto 1.75rem;
     font-size: clamp(1.8rem, 4vw, 2.6rem);
-    margin-bottom: 1.75rem;
   }
 
-  @media (max-width: 52rem) {
-    .hero {
-      padding-top: 0.5rem;
-    }
-
-    .now {
-      grid-template-columns: auto 1fr;
-      row-gap: 0.4rem;
-    }
-
-    .now p,
-    .now .meta {
-      grid-column: 1 / -1;
-    }
-
-    .go {
-      opacity: 1;
-      transform: none;
-    }
+  .contact .cta {
+    justify-content: center;
   }
 </style>

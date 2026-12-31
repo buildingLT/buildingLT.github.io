@@ -1,115 +1,307 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import PageHead from '../../components/PageHead.astro';
-import { formatDate, getTrips } from '../../lib/content';
+import PostcardFront from '../../components/PostcardFront.astro';
+import { getTrips } from '../../lib/content';
+import { site } from '../../data/site';
 
-// Trips live in src/content/travel/*.md
+// Trips live in src/content/travel/*.md, ordered by `order` (1 = most recent)
 const trips = await getTrips();
+const [lead, ...rest] = trips;
 const countries = new Set(trips.map((t) => t.data.country)).size;
+const hasStory = (t: (typeof trips)[number]) => Boolean(t.body?.trim());
+// Fill the last row of the three-column grid with a 'classifieds' box
+const filler = (3 - (rest.length % 3)) % 3;
 ---
 
-<Layout tone="travel" title="Travel" description="Trip writeups and photos.">
-  <PageHead section="travel" title="Notes from" accent="the road.">
-    {
-      trips.length ? (
-        <p>
-          Trip writeups and photos. {trips.length} {trips.length === 1 ? 'trip' : 'trips'} across{' '}
-          {countries} {countries === 1 ? 'country' : 'countries'} so far.
-        </p>
-      ) : (
-        <p>Trip writeups and photos. The first one is on its way.</p>
-      )
-    }
-  </PageHead>
+<Layout tone="travel" title="Travel" description="Postcards and dispatches from the road.">
+  <header class="masthead rise">
+    <div class="strap">
+      <span>Vol. I</span>
+      <span>Most recent first</span>
+      <span>{trips.length} postcards · {countries} {countries === 1 ? 'country' : 'countries'}</span>
+    </div>
+    <h1>Postcards <span class="accent">from the</span> Road</h1>
+    <div class="strap bottom">
+      <span>Dispatches, photos and the odd lesson from somewhere new</span>
+    </div>
+  </header>
 
   {
-    trips.length > 0 && (
-      <ul class="trips">
-        {trips.map((trip, i) => (
-          <li>
-            <a href={`/travel/${trip.id}`} class="card trip">
-              {trip.data.cover ? (
-                <img
-                  src={trip.data.cover}
-                  alt={trip.data.coverAlt ?? ''}
-                  loading={i < 2 ? 'eager' : 'lazy'}
-                  width="800"
-                  height="560"
-                />
-              ) : (
-                <div class="nocover" aria-hidden="true">
-                  {(trip.data.code ?? trip.data.country).toUpperCase()}
-                </div>
-              )}
-              <div class="body">
-                <span class="kicker">
-                  {trip.data.place}, {trip.data.country}
-                </span>
-                <h2>{trip.data.title}</h2>
-                {trip.data.excerpt && <p>{trip.data.excerpt}</p>}
-                <span class="meta">
-                  {formatDate(trip.data.date)}
-                  {trip.data.days && ` · ${trip.data.days} days`}
-                </span>
-              </div>
+    lead && (
+      <article class="lead">
+        <a href={`/travel/${lead.id}`} class="lead-link">
+          <PostcardFront trip={lead} size="lg" eager />
+          <div class="lead-copy">
+            <span class="kicker">
+              {lead.data.place}, {lead.data.country}
+              {lead.data.when && ` · ${lead.data.when}`}
+            </span>
+            <h2>{lead.data.title}</h2>
+            {lead.data.excerpt ? (
+              <p class="dek">{lead.data.excerpt}</p>
+            ) : (
+              <p class="dek muted">The latest dispatch. The full story is on its way.</p>
+            )}
+            {lead.data.stops.length > 0 && <p class="stops">{lead.data.stops.join(' · ')}</p>}
+            <span class="read">{hasStory(lead) ? 'Read the dispatch →' : 'Open the postcard →'}</span>
+          </div>
+        </a>
+      </article>
+    )
+  }
+
+  {
+    rest.length > 0 && (
+      <ol class="columns">
+        {rest.map((trip, i) => (
+          <li style={`--tilt: ${[-1.2, 0.9, -0.6, 1.3][i % 4]}deg`}>
+            <a href={`/travel/${trip.id}`}>
+              <PostcardFront trip={trip} eager={i < 3} />
+              <span class="kicker">
+                {trip.data.place === trip.data.title ? trip.data.country : `${trip.data.place}, ${trip.data.country}`}
+                {trip.data.when && ` · ${trip.data.when}`}
+              </span>
+              <h3>{trip.data.title}</h3>
+              {trip.data.stops.length > 0 && <p class="stops">{trip.data.stops.join(' · ')}</p>}
+              {trip.data.excerpt && <p class="dek">{trip.data.excerpt}</p>}
             </a>
           </li>
         ))}
-      </ul>
+        {filler > 0 && (
+          <li class="filler" style={`--span: ${filler}`}>
+            <div class="classified">
+              <span class="kicker">Classifieds</span>
+              <p class="wanted">Wanted: the next destination.</p>
+              <p class="dek">Know a place I should write about next? Send a postcard (an email works too).</p>
+              <a class="read" href={`mailto:${site.email}`}>Suggest a trip →</a>
+            </div>
+          </li>
+        )}
+      </ol>
     )
   }
 </Layout>
 
 <style>
-  .trips {
+  .masthead {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .strap {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-top: 3px solid var(--text);
+    border-bottom: 1px solid var(--text);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .strap.bottom {
+    justify-content: center;
+    border-top: 1px solid var(--text);
+    border-bottom: 3px solid var(--text);
+    color: var(--muted);
+  }
+
+  h1 {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: clamp(3rem, 10vw, 7.5rem);
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    margin: 1.25rem 0 1.1rem;
+  }
+
+  h1 .accent {
+    font-weight: 400;
+  }
+
+  .lead-link,
+  .columns a {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .lead-link {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 2.5rem;
+    align-items: center;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--text);
+  }
+
+  .lead h2 {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: clamp(2rem, 4.5vw, 3.4rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    margin: 0.6rem 0 1rem;
+  }
+
+  .kicker {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .dek {
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: var(--soft);
+    margin: 0 0 0.9rem;
+  }
+
+  .stops {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 0 0 0.9rem;
+  }
+
+  .read {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  .trip {
-    height: 100%;
-    overflow: hidden;
+  .columns li {
+    padding: 2.5rem 1.75rem;
+    border-bottom: 1px solid var(--line);
   }
 
-  .trip img,
-  .nocover {
-    display: block;
+  .columns li:not(:nth-child(3n + 1)) {
+    border-left: 1px solid var(--line);
+  }
+
+  .columns li:nth-child(3n + 1) {
+    padding-left: 0;
+  }
+
+  .columns li:nth-child(3n) {
+    padding-right: 0;
+  }
+
+  .columns :global(.front) {
+    transform: rotate(var(--tilt));
+    transition: transform 0.25s;
+    margin-bottom: 1.4rem;
+  }
+
+  .columns a:hover :global(.front),
+  .lead-link:hover :global(.front) {
+    transform: rotate(0deg) translateY(-3px);
+  }
+
+  .lead-link :global(.front) {
+    transition: transform 0.25s;
+  }
+
+  h3 {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 1.6rem;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0.45rem 0 0.5rem;
+  }
+
+  .columns a:hover h3,
+  .lead-link:hover h2 {
+    color: var(--accent);
+  }
+
+  .columns .dek {
+    font-size: 1.02rem;
+  }
+
+  .filler {
+    grid-column: span var(--span);
+    display: flex;
+    align-items: center;
+  }
+
+  .classified {
     width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
+    padding: 2rem;
+    border: 1px solid var(--text);
+    outline: 1px solid var(--text);
+    outline-offset: 4px;
+    text-align: center;
   }
 
-  .nocover {
-    display: grid;
-    place-items: center;
-    background:
-      radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--travel) 30%, transparent), transparent 60%),
-      var(--surface-2);
-    font-family: var(--font-display);
-    font-size: 3.5rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: color-mix(in srgb, var(--travel) 80%, var(--text));
+  .wanted {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0.6rem 0 0.75rem;
   }
 
-  .body {
-    padding: 1.5rem;
+  @media (max-width: 60rem) {
+    .filler {
+      grid-column: 1 / -1;
+    }
+
+    .columns {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .columns li,
+    .columns li:nth-child(n) {
+      padding: 2rem 1.25rem;
+      border-left: 0;
+    }
+
+    .columns li:nth-child(odd) {
+      padding-left: 0;
+    }
+
+    .columns li:nth-child(even) {
+      padding-right: 0;
+      border-left: 1px solid var(--line);
+    }
   }
 
-  h2 {
-    font-size: 1.5rem;
-    margin: 0.5rem 0;
-  }
+  @media (max-width: 40rem) {
+    .strap {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
 
-  .body p {
-    color: var(--soft);
-    font-size: 1.05rem;
-    line-height: 1.5;
-    margin-bottom: 0.9rem;
+    .strap span:first-child {
+      display: none;
+    }
+
+    .lead-link {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .columns {
+      grid-template-columns: 1fr;
+    }
+
+    .columns li:nth-child(n) {
+      padding: 2rem 0;
+      border-left: 0;
+    }
   }
 </style>

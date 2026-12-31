@@ -1,28 +1,116 @@
 ---
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import Article from '../../components/Article.astro';
-import { formatDate, getTrips } from '../../lib/content';
+import PostcardFront from '../../components/PostcardFront.astro';
+import { getTrips } from '../../lib/content';
 
 export async function getStaticPaths() {
   const trips = await getTrips();
-  return trips.map((trip) => ({ params: { slug: trip.id }, props: { trip } }));
+  return trips.map((trip, i) => ({
+    params: { slug: trip.id },
+    props: { trip, newer: trips[i - 1], older: trips[i + 1] },
+  }));
 }
 
-const { trip } = Astro.props;
+const { trip, newer, older } = Astro.props;
 const { Content } = await render(trip);
 const d = trip.data;
+const hasStory = Boolean(trip.body?.trim());
 ---
 
 <Layout tone="travel" title={d.title} description={d.excerpt ?? `${d.place}, ${d.country}`} image={d.cover} type="article">
-  <Article
-    back={{ href: '/travel', label: 'All trips' }}
-    kicker={`${d.place}, ${d.country}`}
-    title={d.title}
-    meta={[formatDate(d.date, { month: 'long', year: 'numeric' }), d.days ? `${d.days} days` : '']}
-    cover={d.cover}
-    coverAlt={d.coverAlt}
-  >
-    <Content />
-  </Article>
+  <article class="dispatch">
+    <a class="back meta" href="/travel">← All postcards</a>
+    <header class="rise">
+      <span class="kicker">
+        Dispatch No. {String(d.order).padStart(2, '0')} · {d.place === d.title ? d.country : `${d.place}, ${d.country}`}
+        {d.when && ` · ${d.when}`}
+      </span>
+      <h1>{d.title}</h1>
+      {d.stops.length > 0 && <p class="stops">{d.stops.join('  →  ')}</p>}
+      {d.excerpt && <p class="dek">{d.excerpt}</p>}
+    </header>
+
+    <div class="cover"><PostcardFront trip={trip} size="lg" eager /></div>
+
+    <div class="md body">
+      {hasStory ? <Content /> : <p class="muted">The full dispatch is on its way.</p>}
+    </div>
+
+    <nav class="pager" aria-label="More postcards">
+      {newer ? <a href={`/travel/${newer.id}`}><span class="meta">← Newer</span>{newer.data.title}</a> : <span />}
+      {older && <a class="older" href={`/travel/${older.id}`}><span class="meta">Older →</span>{older.data.title}</a>}
+    </nav>
+  </article>
 </Layout>
+
+<style>
+  .back {
+    display: inline-block;
+    text-decoration: none;
+    margin-bottom: 2rem;
+  }
+
+  header {
+    max-width: 50rem;
+    padding-top: 1.25rem;
+    border-top: 3px solid var(--text);
+  }
+
+  .kicker {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    margin: 0.75rem 0 1rem;
+  }
+
+  .stops {
+    font-family: var(--font-display);
+    color: var(--muted);
+  }
+
+  .dek {
+    font-size: 1.35rem;
+    line-height: 1.5;
+    color: var(--soft);
+  }
+
+  .cover {
+    margin: 2.5rem 0 3rem;
+  }
+
+  .body {
+    max-width: var(--measure);
+    font-size: 1.25rem;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--text);
+  }
+
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 1.3rem;
+    text-decoration: none;
+  }
+
+  .pager .older {
+    text-align: right;
+  }
+</style>

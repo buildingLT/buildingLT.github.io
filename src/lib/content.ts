@@ -10,7 +10,7 @@ export async function getRoles(collection: 'career' | '180dc') {
 
 export async function getTrips() {
   const entries = (await getCollection('travel')).filter(published);
-  return entries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return entries.sort((a, b) => a.data.order - b.data.order);
 }
 
 export async function getPosts() {
