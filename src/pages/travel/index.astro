@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import PostcardFront from '../../components/PostcardFront.astro';
 import { getTrips } from '../../lib/content';
-import { site } from '../../data/site';
+import { site, transit } from '../../data/site';
 
 // Trips live in src/content/travel/*.md, ordered by `order` (1 = most recent)
 const trips = await getTrips();
@@ -25,6 +25,12 @@ const filler = (3 - (rest.length % 3)) % 3;
       <span>Dispatches, photos and the odd lesson from somewhere new</span>
     </div>
   </header>
+
+  <p class="transit">
+    <strong>{transit.year} in transit</strong>
+    <span>{transit.legs} legs</span>
+    {transit.modes.map((m) => <span>{m.count} {m.mode}</span>)}
+  </p>
 
   {
     lead && (
@@ -83,6 +89,25 @@ const filler = (3 - (rest.length % 3)) % 3;
 </Layout>
 
 <style>
+  .transit {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 1.4rem;
+    margin: -1.5rem 0 3rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--text);
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+
+  .transit strong {
+    color: var(--accent);
+  }
+
   .masthead {
     text-align: center;
     margin-bottom: 3rem;

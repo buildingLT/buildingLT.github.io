@@ -10,6 +10,10 @@ order: 12              # 1 = most recent trip; renumber when you add one
 excerpt: One or two lines, written like the back of a postcard.
 # cover: /images/travel/kyoto/cover.jpg   # put photos in public/images/travel/kyoto/
 # coverAlt: Describe the photo
+# route:                 # optional: the legs, shown as a ticket stub
+#   - { date: 02 Apr, from: Bengaluru, to: Kyoto, mode: Flight }
+# photos:                # optional: a grid of prints under the story
+#   - { src: /images/travel/kyoto/1.jpg, alt: Describe it, caption: Optional caption }
 draft: true            # set to false (or delete) to publish
 ---
 

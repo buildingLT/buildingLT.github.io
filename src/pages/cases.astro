@@ -1,0 +1,281 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHead from '../components/PageHead.astro';
+import { site, booking } from '../data/site';
+
+// Settings for this page (booking link, length, price) live in src/data/site.ts → booking
+const mail = `mailto:${site.email}?subject=${encodeURIComponent('Mock case interview')}&body=${encodeURIComponent(
+  'Hi Lakshya,\n\nI’d like to book a mock case.\n\nWhat I’m preparing for:\nCase type (consulting / product / guesstimate):\nA few times that work for me:\n',
+)}`;
+const href = booking.url || mail;
+const external = Boolean(booking.url);
+const facts = [booking.length, booking.where, booking.price].filter(Boolean);
+
+const formats = [
+  {
+    name: 'Consulting case',
+    what: 'Profitability, market entry, pricing, market sizing. Interviewer-led or candidate-led, your choice.',
+    for: 'Consulting and strategy interviews, 180DC recruitment',
+  },
+  {
+    name: 'Product case',
+    what: 'Product sense, metrics, root-cause analysis, and the “improve this onboarding” kind of question I work on every day.',
+    for: 'APM and PM interviews',
+  },
+  {
+    name: 'Guesstimate drill',
+    what: 'Three or four quick estimates back to back, to build speed and a clean way of structuring them.',
+    for: 'Warming up, or a first round',
+  },
+];
+
+const steps = [
+  ['Pick a slot', external ? 'Choose a time that suits you on my calendar.' : 'Email me with a few times that work.'],
+  ['Tell me the target', 'The role, the firm or product, and the kind of case you want.'],
+  ['Do the case live', 'About 30 minutes on video, run the way a real interview would be.'],
+  ['Get the debrief', 'Straight feedback on structure, maths and communication, plus what to practise next.'],
+];
+
+const creds = [
+  ['Best New Branch, APAC', 'Founded 180DC NIT Warangal'],
+  ['Top 2%', 'Socialis Impulsum, 180DC IIT Madras'],
+  ['Top 500 delegates', 'HPAIR Harvard Conference 2024'],
+  ['APM', 'On FOLO’s founding product team'],
+];
+---
+
+<Layout
+  tone="cases"
+  title="Mock case interviews"
+  description="Practise a live consulting or product case with Lakshya Tiwari, with honest feedback after."
+>
+  <PageHead section="cases" title="Practise the case" accent="before it counts.">
+    <p>
+      I run mock case interviews for people preparing for consulting and product roles. You get a
+      live case under real conditions, then an honest debrief on what to fix.
+    </p>
+  </PageHead>
+
+  <section class="book card rise">
+    <div>
+      <h2>Book a session</h2>
+      {facts.length > 0 && <p class="facts">{facts.join('  ·  ')}</p>}
+    </div>
+    <a class="btn primary big" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+      {external ? 'Pick a time ↗' : 'Request a slot by email'}
+    </a>
+  </section>
+
+  <section class="block">
+    <h2 class="label">Choose a format</h2>
+    <ul class="formats">
+      {
+        formats.map((f, i) => (
+          <li class="card">
+            <span class="num">0{i + 1}</span>
+            <h3>{f.name}</h3>
+            <p>{f.what}</p>
+            <p class="meta">Good for: {f.for}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2 class="label">How it works</h2>
+    <ol class="steps">
+      {
+        steps.map(([t, d]) => (
+          <li>
+            <h3>{t}</h3>
+            <p>{d}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="block">
+    <h2 class="label">Who’s on the other side</h2>
+    <ul class="creds">
+      {
+        creds.map(([big, small]) => (
+          <li>
+            <strong>{big}</strong>
+            <span>{small}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="more">
+      More on <a href="/180dc">180DC and the case competitions</a>, and on <a href="/career">my product work</a>.
+    </p>
+  </section>
+
+  <section class="closing">
+    <h2>Got an interview coming up?</h2>
+    <a class="btn primary big" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+      {external ? 'Book a mock case ↗' : 'Request a slot by email'}
+    </a>
+  </section>
+</Layout>
+
+<style>
+  .book {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem 2rem;
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+    border-color: color-mix(in srgb, var(--primary) 35%, var(--line));
+    background: linear-gradient(120deg, color-mix(in srgb, var(--primary) 7%, var(--surface)), var(--surface) 60%);
+  }
+
+  .book h2 {
+    margin: 0 0 0.25rem;
+  }
+
+  .facts {
+    margin: 0;
+    font-family: var(--font-display);
+    color: var(--muted);
+    white-space: pre-wrap;
+  }
+
+  .big {
+    padding: 0.9rem 1.4rem;
+    font-size: 1.05rem;
+  }
+
+  .block {
+    margin-top: 5rem;
+  }
+
+  .label {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .formats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .formats li {
+    padding: 1.6rem;
+  }
+
+  .num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    margin: 0.4rem 0 0.6rem;
+  }
+
+  .formats p {
+    color: var(--soft);
+    font-size: 1.08rem;
+  }
+
+  .formats .meta {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 2rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: step;
+  }
+
+  .steps li {
+    counter-increment: step;
+    padding-top: 1rem;
+    border-top: 2px solid var(--text);
+  }
+
+  .steps li::before {
+    content: counter(step, decimal-leading-zero);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .steps h3 {
+    margin-top: 0.25rem;
+  }
+
+  .steps p {
+    margin: 0;
+    color: var(--soft);
+    font-size: 1.08rem;
+  }
+
+  .creds {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .creds li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.4rem 1.5rem;
+    background: var(--surface);
+  }
+
+  .creds strong {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+
+  .creds span {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .more {
+    margin-top: 1.25rem;
+    color: var(--soft);
+  }
+
+  .closing {
+    margin-top: 6rem;
+    text-align: center;
+  }
+
+  .closing h2 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    margin-bottom: 1.5rem;
+  }
+</style>

@@ -52,9 +52,15 @@ const travel = defineCollection({
     stops: z.array(z.string()).default([]),
     /** One or two lines, written like a postcard */
     excerpt: z.string().optional(),
+    /** The legs of the trip, shown as a ticket stub on the dispatch page */
+    route: z
+      .array(z.object({ date: z.string(), from: z.string(), to: z.string(), mode: z.string() }))
+      .default([]),
     /** Path to an image in public/, e.g. /images/travel/edinburgh/cover.jpg */
     cover: z.string().optional(),
     coverAlt: z.string().optional(),
+    /** More photos for the dispatch page, shown as a contact sheet */
+    photos: z.array(z.object({ src: z.string(), alt: z.string().default(''), caption: z.string().optional() })).default([]),
     draft: z.boolean().default(false),
   }),
 });

@@ -1,0 +1,186 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHead from '../components/PageHead.astro';
+import { site, journey } from '../data/site';
+---
+
+<Layout tone="about" title="About" description="About Lakshya Tiwari: product manager, 180DC founder, and slow traveller.">
+  <PageHead section="about" title="Hi, I’m" accent="Lakshya.">
+    <p>
+      I’m a product manager in {site.location}. I like the first few minutes of a product best, the
+      part where people decide whether to stay.
+    </p>
+  </PageHead>
+
+  <div class="grid">
+    <figure class="portrait rise">
+      <img src={site.portrait} alt="Lakshya Tiwari" width="480" height="600" />
+    </figure>
+
+    <div class="md bio">
+      <p>
+        Right now I’m on the founding product team at <a href="/career#folo">FOLO</a>, India’s first
+        net-worth app, where I own onboarding and growth. We’ve grown from a closed beta of 5,000 people
+        to more than 1.3 lakh. Before that I built Niyo Express, a forex card concierge, from zero to one
+        at <a href="/career#niyo">Niyo</a>.
+      </p>
+      <p>
+        I studied Chemical Engineering at NIT Warangal, and spent most of my time there on the business
+        side: research on Indian consumers with INSEAD, a run of case competitions, and founding the <a href="/180dc"
+          >180 Degrees Consulting</a
+        > branch on campus, which was named Best New Branch in
+        APAC.
+      </p>
+      <p>
+        I grew up across Bharatpur, Nashik, Delhi and Bengaluru, and I still like moving around. In 2026
+        that meant 35 legs by bus, train, plane, jeep and on foot. The good ones are on the <a
+          href="/travel">Travel</a
+        > page.
+      </p>
+      <p>
+        If you’re preparing for a consulting or product interview, I run <a href="/cases"
+          >mock case interviews</a
+        >. Otherwise, I’m happy to talk about onboarding,
+        nonprofits, or where to go next.
+      </p>
+    </div>
+  </div>
+
+  <section class="facts">
+    <div>
+      <h2 class="label">The short version</h2>
+      <dl>
+        {
+          journey.map((j) => (
+            <div>
+              <dt>{j.title}</dt>
+              <dd>
+                {j.role}
+                {j.when && <span class="meta">{j.when}</span>}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <div>
+      <h2 class="label">Get in touch</h2>
+      <ul class="links">
+        <li><a href={`mailto:${site.email}`}>Email <span class="meta">{site.email}</span></a></li>
+        <li><a href={site.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a></li>
+        <li><a href="/cases">Book a mock case →</a></li>
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .portrait {
+    margin: 0;
+    position: sticky;
+    top: 2rem;
+  }
+
+  .portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius);
+    filter: grayscale(0.15);
+  }
+
+  .bio {
+    max-width: var(--measure);
+    font-size: 1.3rem;
+    color: var(--soft);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 3rem;
+    margin-top: 5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .label {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  dt {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    color: var(--soft);
+    line-height: 1.4;
+  }
+
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-display);
+  }
+
+  .links li {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .links a {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  @media (max-width: 48rem) {
+    .grid,
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .portrait {
+      position: static;
+      max-width: 14rem;
+    }
+
+    dl div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

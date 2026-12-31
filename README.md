@@ -26,13 +26,18 @@ Each folder has a `_template.md` listing every field with comments. To add somet
 - **Homepage road**: edit the `journey` list in `src/data/site.ts`. Newest first; each stop has `title`, `role`, `when`, `note` and an optional `href`.
 - **Trips**: `order:` sets the position (1 = most recent). `code:` is the three-letter code on the postmark. Without a `cover:` photo the postcard shows a “Greetings from” front. Multi-place trips can list `stops:`.
 - **Adding photos**: create `public/images/travel/<trip>/`, add the files (keep each under ~500 KB; 1600px wide is plenty), then set `cover: /images/travel/<trip>/cover.jpg` and use `![caption](/images/travel/<trip>/1.jpg)` in the text. On github.com you can drag files into that folder with Add file → Upload files.
+- **Itinerary**: `route:` lists the legs of a trip (`{ date: 20 Jun, from: Manali, to: Hampta Pass, mode: Trek }`) and shows as a ticket stub on the dispatch page.
+- **Photo sheet**: `photos:` adds a grid of prints under the dispatch, e.g. `- { src: /images/travel/hampta-pass/1.jpg, alt: Camp below the pass, caption: Day two }`.
+- **Mock cases**: paste your Cal.com or Calendly link into `booking.url` in `src/data/site.ts`. Until then the buttons on `/cases` open a pre-filled email. `length`, `where` and `price` there are shown on the page (leave one empty to hide it).
+- **About**: the bio is in `src/pages/about.astro`; the facts list reuses `journey` from `src/data/site.ts`.
+- **Link previews**: `public/og.png` is the image shown when the site is shared. Trips with a `cover:` use their photo instead.
 - **Writing**: the Writing section stays hidden from the nav and homepage until the first post is published.
 
 If a field is wrong (a typo in a date, say), `npm run build` stops with a message naming the file and the field.
 
 ## Structure
 
-- `src/pages/`: routes (`index`, `career`, `180dc`, `travel/`, `writing/`, `404`)
+- `src/pages/`: routes (`index`, `career`, `180dc`, `travel/`, `cases`, `about`, `writing/`, `404`)
 - `src/content.config.ts`: the fields each kind of content accepts
 - `src/components/`: `Roadmap` (homepage road), `PostcardFront`, `RoleEntry`, `PageHead`, `Article`
 - `src/layouts/Layout.astro`: header, footer, fonts and link previews
