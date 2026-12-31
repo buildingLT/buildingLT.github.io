@@ -7,7 +7,7 @@ interface Props {
   title?: string;
   description?: string;
   /** Sets the page's accent colour */
-  tone?: 'home' | 'career' | '180dc' | 'travel' | 'writing';
+  tone?: 'home' | 'career' | '180dc' | 'travel' | 'writing' | 'cases' | 'about';
   /** Root-relative image for link previews */
   image?: string;
   type?: 'website' | 'article';
@@ -17,7 +17,7 @@ const {
   title,
   description = site.description,
   tone = 'home',
-  image = site.portrait,
+  image = '/og.png',
   type = 'website',
 } = Astro.props;
 
@@ -47,7 +47,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -63,7 +64,11 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
       <nav aria-label="Sections">
         {
           nav.map((item) => (
-            <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+            <a
+              href={item.href}
+              class:list={{ cta: item.key === 'cases' }}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >
               {item.label}
             </a>
           ))
@@ -76,11 +81,21 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     </main>
 
     <footer class="container site-footer">
-      <span>{site.name} · {site.location}</span>
-      <ul>
+      <div class="brand">
+        <a href="/" class="name"><span class="dot" aria-hidden="true"></span>{site.name}</a>
+        <p>{site.headline.lead} {site.headline.accent}</p>
+      </div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/">Home</a></li>
+          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+      <ul class="elsewhere">
         <li><a href={`mailto:${site.email}`}>Email</a></li>
-        <li><a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href={site.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a></li>
       </ul>
+      <p class="fine">© {new Date().getFullYear()} {site.name} · {site.location}</p>
     </footer>
   </body>
 </html>
@@ -146,13 +161,23 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     background: var(--surface-2);
   }
 
+  nav a.cta {
+    color: var(--primary);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent);
+  }
+
+  nav a.cta:hover,
+  nav a.cta[aria-current='page'] {
+    color: var(--on-primary);
+    background: var(--primary);
+  }
+
   .site-footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.75rem 2rem;
-    margin-top: 6rem;
-    padding-top: 1.75rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: 2rem;
+    margin-top: 7rem;
+    padding-top: 2.5rem;
     padding-bottom: 2.5rem;
     background: linear-gradient(var(--line), var(--line)) center top / calc(100% - 3rem) 1px no-repeat;
     font-family: var(--font-display);
@@ -160,21 +185,80 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
     color: var(--muted);
   }
 
+  .brand p {
+    max-width: 18rem;
+    margin: 0.6rem 0 0;
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
+
   .site-footer ul {
     display: flex;
-    gap: 1.5rem;
+    flex-direction: column;
+    gap: 0.4rem;
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  .site-footer nav {
+    display: block;
+  }
+
+  .site-footer nav ul {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0.4rem 2rem;
   }
 
   .site-footer a {
     text-decoration: none;
   }
 
+  .site-footer ul a {
+    color: var(--muted);
+  }
+
+  .site-footer ul a:hover {
+    color: var(--text);
+  }
+
+  .fine {
+    grid-column: 1 / -1;
+    margin: 1rem 0 0;
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 40rem) {
+    .site-footer {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .brand {
+      grid-column: 1 / -1;
+    }
+  }
+
   @media (max-width: 34rem) {
-    nav {
-      margin-left: -0.8rem;
+    .site-header nav {
+      flex-wrap: nowrap;
+      gap: 0;
+      margin: 0 -1.5rem;
+      padding: 0 1.5rem 0.25rem;
+      width: calc(100% + 3rem);
+      overflow-x: auto;
+      scrollbar-width: none;
+      font-size: 0.92rem;
+    }
+
+    .site-header nav a {
+      flex: none;
+      padding: 0.35rem 0.65rem;
+    }
+
+    .site-header nav a:first-child {
+      margin-left: -0.65rem;
     }
   }
 </style>
